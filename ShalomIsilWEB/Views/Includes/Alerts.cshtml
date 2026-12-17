@@ -1,0 +1,134 @@
+﻿@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-dismissible fade show bg-body-tertiary border border-success border-opacity-25 shadow-sm rounded-3 d-flex align-items-center gap-3 py-3 shalom-auto-alert" data-auto-dismiss="4000" role="alert">
+        <span class="bg-success bg-opacity-10 text-success rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+        </span>
+        <div>
+            <strong class="d-block text-body-emphasis small">¡Operación exitosa!</strong>
+            <span class="small text-body-secondary">@TempData["MensajeExito"]</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-dismissible fade show bg-body-tertiary border border-danger border-opacity-25 shadow-sm rounded-3 d-flex align-items-center gap-3 py-3 shalom-auto-alert" data-auto-dismiss="6000" role="alert">
+        <span class="bg-danger bg-opacity-10 text-danger rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+            <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+        </span>
+        <div>
+            <strong class="d-block text-body-emphasis small">Ocurrió un problema</strong>
+            <span class="small text-body-secondary">@TempData["MensajeError"]</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["MensajeAdvertencia"] != null)
+{
+    <div class="alert alert-dismissible fade show bg-body-tertiary border border-warning border-opacity-25 shadow-sm rounded-3 d-flex align-items-center gap-3 py-3 shalom-auto-alert" data-auto-dismiss="5000" role="alert">
+        <span class="bg-warning bg-opacity-10 text-warning rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        </span>
+        <div>
+            <strong class="d-block text-body-emphasis small">Atención</strong>
+            <span class="small text-body-secondary">@TempData["MensajeAdvertencia"]</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["MensajeInfo"] != null)
+{
+    <div class="alert alert-dismissible fade show bg-body-tertiary border border-primary border-opacity-25 shadow-sm rounded-3 d-flex align-items-center gap-3 py-3 shalom-auto-alert" data-auto-dismiss="4500" role="alert">
+        <span class="ce-badge-purple rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+            <i class="bi bi-info-circle-fill fs-5"></i>
+        </span>
+        <div>
+            <strong class="d-block text-body-emphasis small">Información</strong>
+            <span class="small text-body-secondary">@TempData["MensajeInfo"]</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<style>
+    .shalom-auto-alert {
+        overflow: hidden;
+        transform-origin: top center;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1), padding-top 0.5s cubic-bezier(0.22, 1, 0.36, 1), padding-bottom 0.5s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+        .shalom-auto-alert.shalom-hiding {
+            opacity: 0 !important;
+            transform: translateY(-10px) scale(0.985);
+            max-height: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-bottom: 0 !important;
+            border-width: 0 !important;
+            pointer-events: none;
+        }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .shalom-auto-alert,
+        .shalom-auto-alert.shalom-hiding {
+            transition: opacity 0.2s ease;
+            transform: none;
+            max-height: none;
+        }
+    }
+</style>
+
+<script>
+    (function () {
+        const alertas = document.querySelectorAll('.shalom-auto-alert[data-auto-dismiss]');
+
+        alertas.forEach(alerta => {
+            const delay = parseInt(alerta.getAttribute('data-auto-dismiss'), 10) || 4000;
+            let timerId = null;
+            let iniciandoCierre = false;
+
+            const cerrarSuave = () => {
+                if (iniciandoCierre || !document.body.contains(alerta)) return;
+                iniciandoCierre = true;
+
+                // Fijamos el alto actual para que la transición de max-height sea fluida
+                alerta.style.maxHeight = alerta.scrollHeight + 'px';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        alerta.classList.add('shalom-hiding');
+                    });
+                });
+
+                setTimeout(() => {
+                    if (document.body.contains(alerta)) {
+                        alerta.remove();
+                    }
+                }, 550);
+            };
+
+            const iniciarTimer = () => {
+                if (iniciandoCierre) return;
+                clearTimeout(timerId);
+                timerId = setTimeout(cerrarSuave, delay);
+            };
+
+            // Si el usuario pulsa la 'X' de Bootstrap, también aplicamos salida suave
+            const btnClose = alerta.querySelector('[data-bs-dismiss="alert"]');
+            btnClose?.addEventListener('click', function (e) {
+                e.preventDefault();
+                clearTimeout(timerId);
+                cerrarSuave();
+            });
+
+            alerta.addEventListener('mouseenter', () => clearTimeout(timerId));
+            alerta.addEventListener('mouseleave', iniciarTimer);
+
+            iniciarTimer();
+        });
+    })();
+</script>

@@ -1,27 +1,28 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ShalomIsilWEB.Helpers;
 using ShalomIsilWEB.Models;
 using ShalomIsilWEB.Models.db;
 using System.Diagnostics;
 
 namespace ShalomIsilWEB.Controllers
 {
-    public class IngresoController : Controller
+    public class LoginController : Controller
     {
         private readonly ApplicationDbContext db;
 
-        public IngresoController(ApplicationDbContext context)
+        public LoginController(ApplicationDbContext context)
         {
             db = context;
         }
 
-        // GET: IngresoController
+        // GET: Login
         public IActionResult Index()
         {
             return View();
         }
 
-        // POST: IngresoController
+        // POST: Login
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Index(string txtUsu, string txtCla)
@@ -30,6 +31,7 @@ namespace ShalomIsilWEB.Controllers
             {
                 if (string.IsNullOrWhiteSpace(txtUsu) || string.IsNullOrWhiteSpace(txtCla))
                 {
+                    ViewBag.UsuarioIngresado = txtUsu;
                     ViewBag.mensaje = "Ingrese su usuario y contraseña.";
                     return View();
                 }
@@ -48,15 +50,28 @@ namespace ShalomIsilWEB.Controllers
                     HttpContext.Session.SetInt32("id_agencia", empleado.id_agencia);
                     HttpContext.Session.SetString("agencia", empleado.Agencia?.nombre ?? string.Empty);
 
+                    var pantallasRol = db.rol_pantalla
+                        .Include(rp => rp.Pantalla)
+                        .Where(rp => rp.id_rol == empleado.id_rol
+                                  && rp.activo
+                                  && rp.Pantalla != null
+                                  && rp.Pantalla.estado)
+                        .Select(rp => rp.Pantalla!.clave)
+                        .ToList();
+
+                    PermisosHelper.GuardarPantallasEnSesion(HttpContext.Session, pantallasRol);
+
                     return RedirectToAction("Index", "Menu");
                 }
 
+                ViewBag.UsuarioIngresado = txtUsu;
                 ViewBag.mensaje = "Usuario o clave incorrecta";
                 return View();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
+                ViewBag.UsuarioIngresado = txtUsu;
                 ViewBag.mensaje = "Ocurrió un error al intentar iniciar sesión.";
                 return View();
             }
@@ -65,7 +80,7 @@ namespace ShalomIsilWEB.Controllers
         public IActionResult CerrarSesion()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Rastreo");
         }
 
         protected override void Dispose(bool disposing)

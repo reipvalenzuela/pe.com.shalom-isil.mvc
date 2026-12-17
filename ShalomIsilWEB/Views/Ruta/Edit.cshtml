@@ -1,0 +1,97 @@
+﻿@model ShalomIsilWEB.Models.Ruta
+
+@{
+    ViewData["Title"] = "Editar Ruta";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Ruta
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_ruta
+                </span>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.id_ruta" method="post">
+                <input type="hidden" asp-for="id_ruta" />
+
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia_origen" class="form-label fw-semibold text-body-emphasis">
+                                Agencia de Origen <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_agencia_origen" asp-items="ViewBag.id_agencia_origen" class="form-select" required>
+                                <option value="">Seleccione agencia de origen...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia_origen" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia_destino" class="form-label fw-semibold text-body-emphasis">
+                                Agencia de Destino <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_agencia_destino" asp-items="ViewBag.id_agencia_destino" class="form-select" required>
+                                <option value="">Seleccione agencia de destino...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia_destino" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="fecha_salida" class="form-label fw-semibold text-body-emphasis">
+                                Fecha de Salida
+                            </label>
+                            <input asp-for="fecha_salida" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="fecha_salida" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="fecha_llegada" class="form-label fw-semibold text-body-emphasis">
+                                Fecha de Llegada
+                            </label>
+                            <input asp-for="fecha_llegada" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="fecha_llegada" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="estado" class="form-label fw-semibold text-body-emphasis">
+                                Estado <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="estado" class="form-select" required>
+                                <option value="PROGRAMADA">PROGRAMADA</option>
+                                <option value="EN_RUTA">EN_RUTA</option>
+                                <option value="COMPLETADA">COMPLETADA</option>
+                                <option value="CANCELADA">CANCELADA</option>
+                            </select>
+                            <span asp-validation-for="estado" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

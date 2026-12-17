@@ -1,0 +1,125 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.DetalleRuta>
+
+@{
+    ViewData["Title"] = "Detalle de Rutas";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Asignación de Paquetes a Rutas", "Administra qué paquetes viajan en cada ruta programada y su fecha de asignación.", "bi-list-check", "Nueva Asignación", Url.Action("Create", "DetalleRuta"))' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Listado de Asignaciones</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 290px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorDetalleRuta" class="form-control border-start-0 ps-0" placeholder="Buscar ruta, paquete o envío..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaDetalleRuta">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 90px;">ID</th>
+                    <th>Ruta</th>
+                    <th>Paquete / Envío</th>
+                    <th style="width: 175px;">Fecha estimada llegada</th>
+                    <th class="text-end pe-4" style="width: 190px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-list-check fs-1 d-block mb-2 opacity-50"></i>
+                            No hay paquetes asignados a rutas todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var rutaTexto = item.Ruta != null
+                            ? $"Ruta #{item.Ruta.id_ruta}: {item.Ruta.AgenciaOrigen?.nombre ?? "Origen"} → {item.Ruta.AgenciaDestino?.nombre ?? "Destino"}"
+                            : $"Ruta #{item.id_ruta}";
+
+                        var paqueteTexto = item.Paquete != null
+                            ? $"Paquete #{item.Paquete.id_paquete} ({item.Paquete.peso_kg:0.##} kg)"
+                            : $"Paquete #{item.id_paquete}";
+
+                        var envioCodigo = item.Paquete?.Envio?.codigo;
+
+                        <tr>
+                            <td class="ps-4 fw-semibold text-body-emphasis">#@item.id_detalle</td>
+                            <td>
+                                <div class="fw-semibold text-body-emphasis">@rutaTexto</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Ruta?.estado))
+                                {
+                                    <small class="text-body-secondary">Estado ruta: @item.Ruta.estado</small>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-medium text-body-emphasis">@paqueteTexto</div>
+                                @if (!string.IsNullOrWhiteSpace(envioCodigo))
+                                {
+                                    <small class="text-body-secondary">
+                                        <i class="bi bi-box-seam me-1"></i>Envío @envioCodigo
+                                    </small>
+                                }
+                            </td>
+                            <td class="small text-body-secondary">
+                                @(item?.Ruta?.fecha_llegada?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.id_detalle"
+                                       class="btn btn-outline-primary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar asignación">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.id_detalle"
+                                       class="btn btn-outline-secondary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.id_detalle"
+                                       class="btn btn-outline-danger"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Quitar asignación">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorDetalleRuta')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaDetalleRuta tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

@@ -1,0 +1,61 @@
+﻿@{
+    var empleado = Context.Session.GetString("empleado") ?? "Usuario";
+    var usuario = Context.Session.GetString("usuemp") ?? "operador";
+    var rol = Context.Session.GetString("rol") ?? "Operador";
+}
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shalom | @ViewData["Title"]</title>
+
+    <!-- Sincroniza el tema claro/oscuro elegido en el portal o sistema -->
+    <script>
+            (function () {
+                const temaGuardado = localStorage.getItem('ce-theme') || 'light';
+                document.documentElement.setAttribute('data-bs-theme', temaGuardado);
+            })();
+    </script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/shalom-theme.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+    <partial name="~/Views/Includes/Navbar.cshtml" model="(empleado, usuario, rol)" />
+
+    <main class="container-xxl px-3 px-lg-4 py-4 flex-grow-1">
+        <partial name="~/Views/Includes/Alerts.cshtml" />
+        @RenderBody()
+    </main>
+
+    <partial name="~/Views/Includes/Modal.cshtml" />
+    <partial name="~/Views/Includes/Footer.cshtml" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+            (function () {
+                const actualizarIcono = (tema) => {
+                    const icono = document.getElementById('iconoTema');
+                    if (icono) {
+                        icono.className = tema === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+                    }
+                };
+
+                const temaActual = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                actualizarIcono(temaActual);
+
+                document.getElementById('btnTema')?.addEventListener('click', function () {
+                    const actual = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                    const siguiente = actual === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-bs-theme', siguiente);
+                    localStorage.setItem('ce-theme', siguiente);
+                    actualizarIcono(siguiente);
+                });
+            })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

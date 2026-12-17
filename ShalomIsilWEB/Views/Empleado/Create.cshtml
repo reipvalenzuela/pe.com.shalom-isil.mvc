@@ -1,0 +1,148 @@
+﻿@model ShalomIsilWEB.Models.Empleado
+
+@{
+    ViewData["Title"] = "Nuevo Empleado";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-person-plus me-2 text-primary"></i>Registrar Empleado
+                </span>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="nombres" class="form-label fw-semibold text-body-emphasis">
+                                Nombres <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input asp-for="nombres" class="form-control" placeholder="Ej. Carlos Alberto" autofocus required />
+                            </div>
+                            <span asp-validation-for="nombres" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="apellidos" class="form-label fw-semibold text-body-emphasis">
+                                Apellidos <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input asp-for="apellidos" class="form-control" placeholder="Ej. Mendoza Ríos" required />
+                            </div>
+                            <span asp-validation-for="apellidos" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_tipo_documento" class="form-label fw-semibold text-body-emphasis">
+                                Tipo de Documento <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_tipo_documento" asp-items="ViewBag.id_tipo_documento" class="form-select" required>
+                                <option value="">Seleccione un tipo...</option>
+                            </select>
+                            <span asp-validation-for="id_tipo_documento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="numero_documento" class="form-label fw-semibold text-body-emphasis">
+                                Número de Documento <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-card-text"></i>
+                                </span>
+                                <input asp-for="numero_documento" class="form-control" placeholder="DNI o CE" required />
+                            </div>
+                            <span asp-validation-for="numero_documento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_sexo" class="form-label fw-semibold text-body-emphasis">
+                                Sexo
+                            </label>
+                            <select asp-for="id_sexo" asp-items="ViewBag.id_sexo" class="form-select">
+                                <option value="">No especificado...</option>
+                            </select>
+                            <span asp-validation-for="id_sexo" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia" class="form-label fw-semibold text-body-emphasis">
+                                Agencia Asignada <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_agencia" asp-items="ViewBag.id_agencia" class="form-select" required>
+                                <option value="">Seleccione una agencia...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_rol" class="form-label fw-semibold text-body-emphasis">
+                                Rol / Perfil <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_rol" asp-items="ViewBag.id_rol" class="form-select" required>
+                                <option value="">Seleccione un rol...</option>
+                            </select>
+                            <span asp-validation-for="id_rol" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="usuario" class="form-label fw-semibold text-body-emphasis">
+                                Usuario de Acceso <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-at"></i>
+                                </span>
+                                <input asp-for="usuario" class="form-control" placeholder="Ej. cmendoza" autocomplete="username" required />
+                            </div>
+                            <span asp-validation-for="usuario" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="password_hash" class="form-label fw-semibold text-body-emphasis">
+                                Contraseña <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input asp-for="password_hash" type="password" class="form-control" placeholder="Ingrese contraseña" autocomplete="new-password" required />
+                            </div>
+                            <span asp-validation-for="password_hash" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

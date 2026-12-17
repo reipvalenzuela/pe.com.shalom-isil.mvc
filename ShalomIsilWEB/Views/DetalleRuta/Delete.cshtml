@@ -1,0 +1,65 @@
+﻿@model ShalomIsilWEB.Models.DetalleRuta
+
+@{
+    ViewData["Title"] = "Quitar Asignación";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    var rutaTexto = Model.Ruta != null
+        ? $"Ruta #{Model.Ruta.id_ruta}: {Model.Ruta.AgenciaOrigen?.nombre ?? "Origen"} → {Model.Ruta.AgenciaDestino?.nombre ?? "Destino"}"
+        : $"Ruta #{Model.id_ruta}";
+
+    var paqueteTexto = Model.Paquete != null
+        ? $"Paquete #{Model.Paquete.id_paquete} ({Model.Paquete.peso_kg:0.##} kg)"
+        : $"Paquete #{Model.id_paquete}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación
+                </span>
+                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">#@Model.id_detalle</span>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="alert bg-danger bg-opacity-10 border border-danger border-opacity-25 text-body-emphasis small d-flex align-items-center gap-3 mb-4" role="alert">
+                    <i class="bi bi-trash3-fill text-danger fs-4"></i>
+                    <div>
+                        <strong>¿Estás seguro de quitar este paquete de la ruta?</strong>
+                        <span class="d-block text-body-secondary">Se eliminará la asignación entre el paquete y la ruta seleccionada.</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="text-body-secondary small d-block mb-1">Ruta</span>
+                    <div class="p-3 rounded-3 bg-body-tertiary border fw-semibold text-body-emphasis">
+                        @rutaTexto
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-body-secondary small d-block mb-1">Paquete / Fecha estimada llegada</span>
+                    <div class="p-3 rounded-3 bg-body-tertiary border text-body-emphasis small">
+                        @paqueteTexto · @(Model.Ruta?.fecha_llegada?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.id_detalle" method="post">
+                <input type="hidden" asp-for="id_detalle" />
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Cancelar</span>
+                    </a>
+                    <button type="submit" class="btn btn-danger fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-trash3"></i>
+                        <span>Sí, quitar asignación</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

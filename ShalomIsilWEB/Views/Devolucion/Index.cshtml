@@ -1,0 +1,126 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.Devolucion>
+
+@{
+    ViewData["Title"] = "Devoluciones";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Gestión de Devoluciones", "Administra las devoluciones de envíos, motivos y estados del proceso.", "bi-arrow-return-left", "Nueva Devolución", Url.Action("Create", "Devolucion"))' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Listado de Devoluciones</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 290px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorDevoluciones" class="form-control border-start-0 ps-0" placeholder="Buscar envío, motivo o estado..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaDevoluciones">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 90px;">ID</th>
+                    <th>Envío</th>
+                    <th>Motivo</th>
+                    <th style="width: 170px;">Fecha</th>
+                    <th class="text-center" style="width: 140px;">Estado</th>
+                    <th class="text-end pe-4" style="width: 190px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-arrow-return-left fs-1 d-block mb-2 opacity-50"></i>
+                            No hay devoluciones registradas todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var estadoUpper = (item.estado ?? "PENDIENTE").ToUpperInvariant();
+                        var badgeClass = estadoUpper switch
+                        {
+                            "COMPLETADA" or "APROBADA" or "RESUELTA" => "bg-success bg-opacity-10 text-success border-success border-opacity-25",
+                            "RECHAZADA" or "ANULADA" or "CANCELADA" => "bg-danger bg-opacity-10 text-danger border-danger border-opacity-25",
+                            "EN_PROCESO" or "EN PROCESO" => "bg-info bg-opacity-10 text-info border-info border-opacity-25",
+                            _ => "bg-warning bg-opacity-10 text-warning border-warning border-opacity-25"
+                        };
+
+                        <tr>
+                            <td class="ps-4 fw-semibold text-body-emphasis">#@item.id_devolucion</td>
+                            <td>
+                                <div class="fw-semibold text-body-emphasis">
+                                    @(item.Envio?.codigo ?? $"Envío #{item.id_envio}")
+                                </div>
+                                @if (item.Envio?.Remitente != null)
+                                {
+                                    <small class="text-body-secondary">@item.Envio.Remitente.nombres_razon_social</small>
+                                }
+                            </td>
+                            <td class="text-body-emphasis small">
+                                @(string.IsNullOrWhiteSpace(item.motivo) ? "-" : item.motivo)
+                            </td>
+                            <td class="small text-body-secondary">
+                                @(item.fecha_solicitud?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                            </td>
+                            <td class="text-center">
+                                <span class="badge @badgeClass border rounded-pill px-3 py-1">
+                                    @estadoUpper
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.id_devolucion"
+                                       class="btn btn-outline-primary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar devolución">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.id_devolucion"
+                                       class="btn btn-outline-secondary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.id_devolucion"
+                                       class="btn btn-outline-danger"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Eliminar devolución">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorDevoluciones')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaDevoluciones tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

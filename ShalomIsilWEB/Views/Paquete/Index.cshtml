@@ -1,0 +1,121 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.Paquete>
+
+@{
+    ViewData["Title"] = "Paquetes";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Gestión de Paquetes", "Administra los bultos, categorías, pesos y condición frágil asociados a cada envío.", "bi-box", "Nuevo Paquete", Url.Action("Create", "Paquete"))' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Listado de Paquetes</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 280px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorPaquetes" class="form-control border-start-0 ps-0" placeholder="Buscar envío, categoría o peso..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaPaquetes">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 90px;">ID</th>
+                    <th>Envío Asociado</th>
+                    <th>Categoría</th>
+                    <th class="text-end" style="width: 120px;">Peso</th>
+                    <th class="text-center" style="width: 135px;">Frágil</th>
+                    <th class="text-end pe-4" style="width: 190px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-box fs-1 d-block mb-2 opacity-50"></i>
+                            No hay paquetes registrados todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-semibold text-body-emphasis">#@item.id_paquete</td>
+                            <td>
+                                <div class="fw-semibold text-body-emphasis">@(item.Envio?.codigo ?? $"Envío #{item.id_envio}")</div>
+                                <small class="text-body-secondary">@(item.Envio?.estado ?? "Sin estado")</small>
+                            </td>
+                            <td class="text-body-emphasis">
+                                @(item.CategoriaPaquete?.nombre ?? $"Categoría #{item.id_categoria}")
+                            </td>
+                            <td class="text-end fw-semibold text-body-emphasis small">
+                                @item.peso_kg.ToString("0.##") kg
+                            </td>
+                            <td class="text-center">
+                                @if (item.es_fragil)
+                                {
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-1">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Frágil
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary bg-opacity-10 text-body-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-1">
+                                        Normal
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.id_paquete"
+                                       class="btn btn-outline-primary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar paquete">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.id_paquete"
+                                       class="btn btn-outline-secondary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.id_paquete"
+                                       class="btn btn-outline-danger"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Eliminar paquete">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorPaquetes')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaPaquetes tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

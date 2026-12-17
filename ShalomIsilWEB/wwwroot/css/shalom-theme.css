@@ -1,0 +1,286 @@
+﻿/* =========================================================
+   TEMA (Light & Dark Mode) - Base Roja
+   ========================================================= */
+
+:root,
+[data-bs-theme="light"] {
+    --ce-purple: #dc2626;
+    --ce-purple-dark: #b91c1c;
+    --ce-purple-light: #fef2f2;
+    --ce-gradient: linear-gradient(to bottom, rgba(220, 38, 38, 1), rgba(220, 38, 38, 0.95));
+    --bs-primary: #dc2626;
+    --bs-primary-rgb: 220, 38, 38;
+    --bs-link-color: #dc2626;
+    --bs-link-hover-color: #b91c1c;
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #212529;
+}
+
+[data-bs-theme="dark"] {
+    --ce-purple: #f87171;
+    --ce-purple-dark: #ef4444;
+    --ce-purple-light: rgba(248, 113, 113, 0.18);
+    --ce-gradient: linear-gradient(to bottom, rgba(185, 28, 28, 1), rgba(153, 27, 27, 0.96));
+    --bs-primary: #f87171;
+    --bs-primary-rgb: 248, 113, 113;
+    --bs-link-color: #fca5a5;
+    --bs-link-hover-color: #fecaca;
+    --bs-body-bg: #212529;
+    --bs-body-color: #dee2e6;
+}
+
+/* 1. Estructura general del Layout */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+main {
+    flex: 1;
+}
+
+/* 2. Navbar Minimalista Glassmorphism (Estilo Bootstrap 6) */
+.ce-navbar {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-bs-theme="light"] .ce-navbar {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+[data-bs-theme="dark"] .ce-navbar {
+    background-color: rgba(24, 24, 27, 0.85);
+}
+
+[data-bs-theme="dark"] .table-light {
+    --bs-table-bg: var(--bs-tertiary-bg);
+    --bs-table-color: var(--bs-secondary-color);
+    --bs-table-border-color: var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg) !important;
+    color: var(--bs-secondary-color) !important;
+}
+
+    [data-bs-theme="dark"] .table-light th,
+    [data-bs-theme="dark"] .table-light td {
+        background-color: var(--bs-tertiary-bg) !important;
+        color: var(--bs-secondary-color) !important;
+        border-color: var(--bs-border-color) !important;
+    }
+
+.ce-navbar .nav-link {
+    font-weight: 500;
+    font-size: 0.925rem;
+    color: var(--bs-secondary-color);
+    transition: color 0.15s ease;
+}
+
+    .ce-navbar .nav-link:hover,
+    .ce-navbar .nav-link:focus,
+    .ce-navbar .nav-link.active {
+        color: var(--bs-emphasis-color);
+    }
+
+    .ce-navbar .nav-link.active {
+        font-weight: 600;
+    }
+
+.ce-logo-box {
+    width: 34px;
+    height: 34px;
+    background-color: var(--ce-purple);
+    color: #ffffff;
+    border-radius: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(var(--bs-primary-rgb), 0.35);
+}
+
+/* 3. Botones principales unificados */
+.btn-primary {
+    --bs-btn-bg: var(--ce-purple);
+    --bs-btn-border-color: var(--ce-purple);
+    --bs-btn-hover-bg: var(--ce-purple-dark);
+    --bs-btn-hover-border-color: var(--ce-purple-dark);
+    --bs-btn-active-bg: var(--ce-purple-dark);
+    --bs-btn-active-border-color: var(--ce-purple-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--ce-purple);
+    --bs-btn-border-color: var(--ce-purple);
+    --bs-btn-hover-bg: var(--ce-purple);
+    --bs-btn-hover-border-color: var(--ce-purple);
+}
+
+/* 4. Dropdowns y Badges */
+.dropdown-menu {
+    border: 1px solid var(--bs-border-color-translucent);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border-radius: 0.5rem;
+}
+
+.dropdown-item:active,
+.dropdown-item.active {
+    background-color: var(--ce-purple);
+    color: #ffffff;
+}
+
+.ce-badge-purple {
+    background-color: var(--ce-purple-light);
+    color: var(--ce-purple);
+    font-weight: 600;
+}
+
+/* 5. Footer adaptativo (Claro / Oscuro) */
+.ce-footer {
+    background-color: var(--bs-tertiary-bg);
+    border-top: 1px solid var(--bs-border-color);
+    color: var(--bs-secondary-color);
+}
+
+/* Utilidades rápidas rojas */
+.text-ce-purple {
+    color: var(--ce-purple) !important;
+}
+
+.bg-ce-purple {
+    background-color: var(--ce-purple) !important;
+    color: #ffffff !important;
+}
+
+.bg-ce-purple-subtle {
+    background-color: var(--ce-purple-light) !important;
+    color: var(--ce-purple) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--ce-purple);
+    border-color: var(--ce-purple);
+}
+
+.form-check-input:focus {
+    border-color: var(--ce-purple);
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* Submenú desplegable (dropdown-submenu) en Bootstrap 5 */
+.dropdown-submenu > .dropdown-menu {
+    top: 0;
+    left: 100%;
+    margin-top: -0.25rem;
+    margin-left: 0.1rem;
+    display: none;
+}
+
+.dropdown-submenu:hover > .dropdown-menu,
+.dropdown-submenu.show > .dropdown-menu {
+    display: block;
+}
+
+/* En móviles se apila hacia abajo */
+@media (max-width: 991.98px) {
+    .dropdown-submenu > .dropdown-menu {
+        position: static;
+        margin-left: 1rem;
+        border-left: 2px solid var(--bs-primary);
+    }
+}
+
+.btn-group > form {
+    display: inline-flex;
+}
+
+    .btn-group > form:last-child > .btn {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        margin-left: -1px;
+    }
+
+.btn-group-sm > form {
+    display: inline-flex;
+    align-items: stretch;
+}
+
+    .btn-group-sm > form > .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        border-radius: 0.25rem;
+    }
+
+    .btn-group-sm > form:last-child > .btn {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        margin-left: -1px;
+    }
+
+/* Tarjeta limpia de seguimiento */
+.tracking-guide-card {
+    background-color: var(--blue-shell-bg);
+    border: 1px solid var(--blue-shell-border);
+    border-radius: 12px;
+    box-shadow: var(--blue-shell-shadow);
+}
+
+/* Recuadro de nota compacto en columna derecha */
+.guide-note-box {
+    background-color: var(--blue-notice-bg);
+    border: 1px solid var(--blue-notice-border);
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+}
+
+/* Lista vertical de estados con línea conectora continua */
+.guide-timeline {
+    position: relative;
+    padding-left: 2.25rem;
+}
+
+    .guide-timeline::before {
+        content: "";
+        position: absolute;
+        left: 13px;
+        top: 26px;
+        bottom: 20px;
+        width: 1.5px;
+        background-color: var(--blue-notice-border);
+    }
+
+.guide-step {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+    .guide-step:last-child {
+        padding-bottom: 0;
+    }
+
+.guide-step-badge {
+    position: absolute;
+    left: -2.25rem;
+    top: 2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--ce-purple-light);
+    border: 1px solid var(--blue-notice-border);
+    color: var(--ce-purple);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+}
+
+.guide-step.is-latest .guide-step-badge {
+    background-color: var(--ce-purple);
+    border-color: var(--ce-purple);
+    color: #ffffff;
+}

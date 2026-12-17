@@ -28,6 +28,9 @@ namespace ShalomIsilWEB.Models.db
         public DbSet<HistorialTrazabilidad> historial_trazabilidad { get; set; }
         public DbSet<Devolucion> devolucion { get; set; }
         public DbSet<LogAuditoria> log_auditoria { get; set; }
+        public DbSet<EstadoTrazabilidad> estado_trazabilidad { get; set; }
+        public DbSet<Pantalla> pantalla { get; set; }
+        public DbSet<RolPantalla> rol_pantalla { get; set; }
 
         //protected override void OnModelCreating(ModelBuilder modelBuilder)
         //{

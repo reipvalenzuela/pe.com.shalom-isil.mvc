@@ -1,0 +1,75 @@
+﻿@model ShalomIsilWEB.Models.Paquete
+
+@{
+    ViewData["Title"] = "Detalle de Paquete";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>Detalle del Paquete
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_paquete
+                </span>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <span class="text-body-secondary small d-block mb-1">Envío Asociado</span>
+                        <div class="p-3 rounded-3 bg-body-tertiary border fw-semibold text-body-emphasis">
+                            <i class="bi bi-box-seam me-2 text-primary"></i>@(Model.Envio?.codigo ?? $"Envío #{Model.id_envio}")
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <span class="text-body-secondary small d-block mb-1">Categoría</span>
+                        <div class="p-3 rounded-3 bg-body-tertiary border text-body-emphasis">
+                            <i class="bi bi-tag me-2 text-primary"></i>@(Model.CategoriaPaquete?.nombre ?? $"Categoría #{Model.id_categoria}")
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <span class="text-body-secondary small d-block mb-1">Peso Registrado</span>
+                        <div class="p-3 rounded-3 bg-body-tertiary border fw-semibold text-body-emphasis">
+                            @Model.peso_kg.ToString("0.##") kg
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <span class="text-body-secondary small d-block mb-1">Condición</span>
+                        <div class="pt-2">
+                            @if (Model.es_fragil)
+                            {
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Frágil
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary bg-opacity-10 text-body-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-2">
+                                    Manejo estándar
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.id_paquete" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                    <i class="bi bi-pencil-square"></i>
+                    <span>Editar</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

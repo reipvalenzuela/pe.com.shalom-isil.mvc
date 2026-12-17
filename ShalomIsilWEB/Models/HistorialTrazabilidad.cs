@@ -7,43 +7,36 @@ namespace ShalomIsilWEB.Models
     public class HistorialTrazabilidad
     {
         [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Display(Name = "IdTrazabilidad")]
         [Column("id_trazabilidad")]
         public int id_trazabilidad { get; set; }
 
-        [Display(Name = "Envio")]
+        [Required(ErrorMessage = "El envío es obligatorio.")]
         [Column("id_envio")]
-        [Required]
         public int id_envio { get; set; }
 
-        [Display(Name = "Estado")]
-        [Column("estado")]
-        [StringLength(25)]
-        [Required]
-        public string? estado { get; set; }
+        [Required(ErrorMessage = "El estado de trazabilidad es obligatorio.")]
+        [Column("id_estado")]
+        public int id_estado { get; set; }
 
-        [Display(Name = "Agencia")]
+        [Required(ErrorMessage = "La agencia es obligatoria.")]
         [Column("id_agencia")]
-        [Required]
         public int id_agencia { get; set; }
 
-        [Display(Name = "Empleado")]
         [Column("id_empleado")]
-        [Required]
-        public int id_empleado { get; set; }
+        public int? id_empleado { get; set; }
 
-        [Display(Name = "FechaHora")]
         [Column("fecha_hora")]
         public DateTime? fecha_hora { get; set; }
 
-        [Display(Name = "Comentario")]
+        [StringLength(500, ErrorMessage = "Máximo 500 caracteres.")]
         [Column("comentario")]
-        [StringLength(255)]
         public string? comentario { get; set; }
 
         [ForeignKey(nameof(id_envio))]
         public Envio? Envio { get; set; }
+
+        [ForeignKey(nameof(id_estado))]
+        public EstadoTrazabilidad? EstadoTrazabilidad { get; set; }
 
         [ForeignKey(nameof(id_agencia))]
         public Agencia? Agencia { get; set; }

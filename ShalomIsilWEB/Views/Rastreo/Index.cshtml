@@ -1,0 +1,179 @@
+﻿@model ShalomIsilWEB.Controllers.RastreoViewModel
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewData["Title"] = "Seguimiento";
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+
+        <!-- Cabecera -->
+        <div class="mb-4">
+            <h1 class="fw-bold mb-1" style="font-size: 2.25rem; letter-spacing: -0.02em;">Seguimiento</h1>
+            <p class="text-body-secondary small mb-0">
+                Consulta el estado de tu envío ingresando su código de seguimiento.
+            </p>
+        </div>
+
+        <!-- Buscador siempre visible -->
+        <div id="panelBusqueda" class="tracking-guide-card p-4">
+            <form asp-controller="Rastreo" asp-action="Index" method="post" class="row g-2 align-items-center">
+                @Html.AntiForgeryToken()
+                <div class="col-sm-8 col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-body text-body-secondary border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input id="txtCodigoRastreo"
+                               name="codigo"
+                               type="text"
+                               value="@Model.CodigoBuscado"
+                               class="form-control border-start-0"
+                               placeholder="Ingresa el código del envío (Ej. SH-2026-00050)"
+                               autocomplete="off" />
+                    </div>
+                </div>
+                <div class="col-sm-4 col-md-3 d-grid">
+                    <button type="submit" class="btn btn-primary fw-semibold">
+                        Rastrear
+                    </button>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrWhiteSpace(Model.MensajeError))
+            {
+                <div class="guide-note-box mt-3 small d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle-fill text-primary"></i>
+                    <span>@Model.MensajeError</span>
+                </div>
+            }
+        </div>
+
+        <!-- Tarjeta principal de seguimiento (solo se muestra cuando hay un envío consultado) -->
+        @if (Model.Envio != null)
+        {
+            var envio = Model.Envio;
+            string nombreCliente = envio.Destinatario?.nombres_razon_social
+                ?? envio.Remitente?.nombres_razon_social
+                ?? "Cliente";
+
+            <div class="tracking-guide-card p-4 p-md-5">
+
+                <!-- Fila superior: Código + Copiar + Enfocar búsqueda -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-4 mb-4 border-bottom">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge-blue-soft p-2 d-inline-flex align-items-center justify-content-center">
+                            <i class="bi bi-box-seam fs-5"></i>
+                        </span>
+
+                        <span id="codigoEnvioLabel" class="fw-bold fs-4 me-1">
+                            @envio.codigo
+                        </span>
+                    </div>
+
+                    <span id="avisoCopiado" class="small fw-semibold text-primary d-none">
+                        <i class="bi bi-check2"></i> Código copiado
+                    </span>
+                </div>
+
+                <!-- 3 columnas superiores: Estado de entrega | Cliente | Dirección de despacho -->
+                <div class="row g-4 pb-4 mb-4 border-bottom align-items-start">
+                    <div class="col-md-3">
+                        <div class="small fw-semibold mb-1">Estado de entrega:</div>
+                        <div class="small fw-semibold text-primary">
+                            @Model.EstadoActualTexto
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="small fw-semibold mb-1">Cliente:</div>
+                        <div class="small text-body-secondary">
+                            @nombreCliente
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="small fw-semibold mb-1">Origen:</div>
+                        <div class="small text-body-secondary">
+                            @(envio.AgenciaOrigen?.nombre ?? "-")
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="small fw-semibold mb-1">Dirección de despacho:</div>
+                        <div class="small text-body-secondary mb-3">
+                            @(envio.AgenciaDestino?.direccion ?? envio.AgenciaDestino?.nombre ?? "Por asignar")
+                        </div>
+                    </div>
+
+                    <div class="guide-note-box small">
+                        <div class="mt-1 text-body-secondary">
+                            <strong>NOTA:</strong> Lleva tu documento de identidad al recoger en agencia.
+                        </div>
+                    </div>
+                </div>
+
+                
+                <!-- Listado vertical de estados -->
+                @if (Model.Historial.Any())
+                {
+                    <div class="guide-timeline">
+                        @for (int i = 0; i < Model.Historial.Count; i++)
+                        {
+                            var h = Model.Historial[i];
+                            bool esActual = i == 0;
+                            var estadoObj = h.EstadoTrazabilidad;
+
+                            string tituloEstado = !string.IsNullOrWhiteSpace(estadoObj?.nombre_visible)
+                            ? estadoObj?.nombre_visible
+                            : "ESTADO";
+
+                            string iconoClass = !string.IsNullOrWhiteSpace(estadoObj?.icono)
+                                ? estadoObj.icono
+                                : "bi-clock";
+
+                            string detalleEvento = !string.IsNullOrWhiteSpace(h.comentario)
+                                ? h.comentario
+                                : (!string.IsNullOrWhiteSpace(estadoObj?.descripcion_defecto)
+                                    ? estadoObj.descripcion_defecto
+                                    : $"Actualización registrada en {(h.Agencia?.nombre ?? "agencia")}");
+
+                            <div class="guide-step @(esActual ? "is-latest" : "")">
+                                <span class="guide-step-badge">
+                                    <i class="bi @iconoClass"></i>
+                                </span>
+
+                                <div class="fw-bold small">@tituloEstado</div>
+                                <div class="small text-body-secondary">
+                                    @detalleEvento
+                                </div>
+                                <div class="small text-body-secondary mt-1" style="font-size: 0.78rem;">
+                                    @(h.fecha_hora?.ToString("dd MMM yy HH:mm") ?? "-")
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="guide-timeline">
+                        <div class="guide-step is-latest">
+                            <span class="guide-step-badge">
+                                <i class="bi bi-clock"></i>
+                            </span>
+                            <div class="fw-bold small">@(Model.EstadoActualTexto ?? "REGISTRADO")</div>
+                            <div class="small text-body-secondary">
+                                @(string.IsNullOrWhiteSpace(envio.observaciones)
+                                    ? $"Envío registrado en {(envio.AgenciaOrigen?.nombre ?? "agencia de origen")}."
+                                    : envio.observaciones)
+                            </div>
+                            <div class="small text-body-secondary mt-1" style="font-size: 0.78rem;">
+                                @(envio.fecha_registro?.ToString("dd MMM yy HH:mm") ?? "-")
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

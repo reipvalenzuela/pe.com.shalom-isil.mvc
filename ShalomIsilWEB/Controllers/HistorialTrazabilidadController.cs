@@ -16,211 +16,299 @@ namespace ShalomIsilWEB.Controllers
             db = context;
         }
 
-        private void CargarCombos(HistorialTrazabilidad? historial = null)
+        // GET: HistorialTrazabilidad?idEnvio=1
+        public IActionResult Index(int? idEnvio)
         {
-            var envios = db.envio
-                .OrderByDescending(e => e.id_envio)
-                .Select(e => new
-                {
-                    e.id_envio,
-                    Texto = $"{e.codigo} ({e.estado})"
-                })
-                .ToList();
-
-            ViewBag.id_envio = new SelectList(envios, "id_envio", "Texto", historial?.id_envio);
-
-            var agencias = db.agencia
-                .Where(a => a.estado == true)
-                .OrderBy(a => a.nombre)
-                .Select(a => new
-                {
-                    a.id_agencia,
-                    Texto = $"{a.codigo_agencia} - {a.nombre}"
-                })
-                .ToList();
-
-            ViewBag.id_agencia = new SelectList(agencias, "id_agencia", "Texto", historial?.id_agencia);
-
-            var empleados = db.empleado
-                .Where(e => e.estado == true)
-                .OrderBy(e => e.nombres)
-                .Select(e => new
-                {
-                    e.id_empleado,
-                    Texto = $"{e.nombres} {e.apellidos}".Trim()
-                })
-                .ToList();
-
-            ViewBag.id_empleado = new SelectList(empleados, "id_empleado", "Texto", historial?.id_empleado);
-        }
-
-        // GET: HistorialTrazabilidadController
-        public IActionResult Index()
-        {
-            var lista = db.historial_trazabilidad
-                .Include(h => h.Envio)
-                .Include(h => h.Agencia)
-                .Include(h => h.Empleado)
-                .OrderByDescending(h => h.id_trazabilidad)
-                .ToList();
-
-            return View(lista);
-        }
-
-        // GET: HistorialTrazabilidadController/Create
-        public IActionResult Create()
-        {
-            var modeloInicial = new HistorialTrazabilidad
+            try
             {
-                id_empleado = HttpContext.Session.GetInt32("id_empleado") ?? 0,
-                id_agencia = HttpContext.Session.GetInt32("id_agencia") ?? 0,
+                var query = db.historial_trazabilidad
+                    .Include(h => h.Envio)
+                    .Include(h => h.EstadoTrazabilidad)
+                    .Include(h => h.Agencia)
+                    .Include(h => h.Empleado)
+                    .AsQueryable();
+
+                if (idEnvio.HasValue && idEnvio.Value > 0)
+                {
+                    query = query.Where(h => h.id_envio == idEnvio.Value);
+                }
+
+                ViewBag.IdEnvioFiltro = idEnvio;
+                ViewBag.EnviosFiltro = new SelectList(
+                    db.envio.OrderByDescending(e => e.id_envio).ToList(),
+                    "id_envio",
+                    "codigo",
+                    idEnvio);
+
+                var lista = query
+                    .OrderByDescending(h => h.fecha_hora)
+                    .ThenByDescending(h => h.id_trazabilidad)
+                    .ToList();
+
+                return View(lista);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                TempData["Error"] = "No se pudo cargar el historial de trazabilidad.";
+                return View(new List<HistorialTrazabilidad>());
+            }
+        }
+
+        // GET: HistorialTrazabilidad/Crear?idEnvio=1
+        public IActionResult Crear(int? idEnvio)
+        {
+            CargarCombos(idEnvio: idEnvio, soloEstadosActivos: true);
+
+            var modelo = new HistorialTrazabilidad
+            {
+                id_envio = idEnvio ?? 0,
                 fecha_hora = DateTime.Now
             };
-            CargarCombos(modeloInicial);
-            return View(modeloInicial);
+
+            return View(modelo);
         }
 
-        // GET: HistorialTrazabilidadController/Edit/5
-        public IActionResult Edit(int? id)
-        {
-            if (id == null) return BadRequest();
-            var historial = db.historial_trazabilidad.Find(id);
-            if (historial == null) return NotFound();
-
-            CargarCombos(historial);
-            return View(historial);
-        }
-
-        // GET: HistorialTrazabilidadController/Details/5
-        public IActionResult Details(int? id)
-        {
-            if (id == null) return BadRequest();
-            var historial = db.historial_trazabilidad
-                .Include(h => h.Envio)
-                .Include(h => h.Agencia)
-                .Include(h => h.Empleado)
-                .FirstOrDefault(h => h.id_trazabilidad == id);
-
-            if (historial == null) return NotFound();
-            return View(historial);
-        }
-
-        // GET: HistorialTrazabilidadController/Delete/5
-        public IActionResult Delete(int? id)
-        {
-            if (id == null) return BadRequest();
-            var historial = db.historial_trazabilidad
-                .Include(h => h.Envio)
-                .Include(h => h.Agencia)
-                .Include(h => h.Empleado)
-                .FirstOrDefault(h => h.id_trazabilidad == id);
-
-            if (historial == null) return NotFound();
-            return View(historial);
-        }
-
-        // POST: HistorialTrazabilidadController/Create
+        // POST: HistorialTrazabilidad/Crear
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create([Bind("id_envio,estado,id_agencia,id_empleado,comentario")] HistorialTrazabilidad obj)
+        public IActionResult Crear(HistorialTrazabilidad modelo)
         {
+            var estadoCatalogo = db.estado_trazabilidad
+                .FirstOrDefault(e => e.id_estado == modelo.id_estado && e.estado);
+
+            if (estadoCatalogo == null)
+            {
+                ModelState.AddModelError(nameof(modelo.id_estado), "Selecciona un estado activo del catálogo.");
+            }
+            else if (string.IsNullOrWhiteSpace(modelo.comentario) && !string.IsNullOrWhiteSpace(estadoCatalogo.descripcion_defecto))
+            {
+                modelo.comentario = estadoCatalogo.descripcion_defecto;
+            }
+
+            if (modelo.fecha_hora == default)
+            {
+                modelo.fecha_hora = DateTime.Now;
+            }
+
+            if (!ModelState.IsValid)
+            {
+                CargarCombos(
+                    idEnvio: modelo.id_envio,
+                    idAgencia: modelo.id_agencia,
+                    idEmpleado: modelo.id_empleado,
+                    idEstado: modelo.id_estado,
+                    soloEstadosActivos: true);
+                return View(modelo);
+            }
+
             try
             {
-                if (obj.id_empleado == 0 && HttpContext.Session.GetInt32("id_empleado") != null)
-                {
-                    obj.id_empleado = HttpContext.Session.GetInt32("id_empleado")!.Value;
-                }
+                db.historial_trazabilidad.Add(modelo);
+                db.SaveChanges();
 
-                if (ModelState.IsValid)
-                {
-                    obj.fecha_hora = DateTime.Now;
-                    db.historial_trazabilidad.Add(obj);
+                SincronizarEstadoEnvio(modelo.id_envio);
 
-                    var envio = db.envio.Find(obj.id_envio);
-                    if (envio != null && !string.IsNullOrWhiteSpace(obj.estado))
-                    {
-                        envio.estado = obj.estado;
-                        if (obj.estado.Equals("ENTREGADO", StringComparison.OrdinalIgnoreCase) && envio.fecha_entrega == null)
-                        {
-                            envio.fecha_entrega = DateTime.Now;
-                        }
-                    }
-
-                    db.SaveChanges();
-                    TempData["MensajeExito"] = "Evento de trazabilidad registrado correctamente.";
-                    return RedirectToAction("Index");
-                }
-
-                CargarCombos(obj);
-                return View(obj);
+                TempData["Exito"] = "Evento de trazabilidad registrado correctamente.";
+                return RedirectToAction(nameof(Index), new { idEnvio = modelo.id_envio });
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                CargarCombos(obj);
-                return View(obj);
+                ModelState.AddModelError(string.Empty, "Ocurrió un error al registrar la trazabilidad.");
+                CargarCombos(
+                    idEnvio: modelo.id_envio,
+                    idAgencia: modelo.id_agencia,
+                    idEmpleado: modelo.id_empleado,
+                    idEstado: modelo.id_estado,
+                    soloEstadosActivos: true);
+                return View(modelo);
             }
         }
 
-        // POST: HistorialTrazabilidadController/Edit/5
+        // GET: HistorialTrazabilidad/Editar/5
+        public IActionResult Editar(int id)
+        {
+            var registro = db.historial_trazabilidad.Find(id);
+            if (registro == null)
+            {
+                TempData["Error"] = "El registro de trazabilidad no existe.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            CargarCombos(
+                idEnvio: registro.id_envio,
+                idAgencia: registro.id_agencia,
+                idEmpleado: registro.id_empleado,
+                idEstado: registro.id_estado,
+                soloEstadosActivos: false);
+
+            return View(registro);
+        }
+
+        // POST: HistorialTrazabilidad/Editar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, [Bind("id_trazabilidad,id_envio,estado,id_agencia,id_empleado,comentario")] HistorialTrazabilidad obj)
+        public IActionResult Editar(int id, HistorialTrazabilidad modelo)
         {
+            if (id != modelo.id_trazabilidad)
+            {
+                return BadRequest();
+            }
+
+            var estadoCatalogo = db.estado_trazabilidad
+                .FirstOrDefault(e => e.id_estado == modelo.id_estado);
+
+            if (estadoCatalogo == null)
+            {
+                ModelState.AddModelError(nameof(modelo.id_estado), "Selecciona un estado válido del catálogo.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                CargarCombos(
+                    idEnvio: modelo.id_envio,
+                    idAgencia: modelo.id_agencia,
+                    idEmpleado: modelo.id_empleado,
+                    idEstado: modelo.id_estado,
+                    soloEstadosActivos: false);
+                return View(modelo);
+            }
+
             try
             {
-                int idBuscar = id != 0 ? id : obj.id_trazabilidad;
-                var historialDb = db.historial_trazabilidad.Find(idBuscar);
-
-                if (historialDb == null) return NotFound();
-
-                if (ModelState.IsValid)
+                var existente = db.historial_trazabilidad.Find(id);
+                if (existente == null)
                 {
-                    historialDb.id_envio = obj.id_envio;
-                    historialDb.estado = obj.estado;
-                    historialDb.id_agencia = obj.id_agencia;
-                    historialDb.id_empleado = obj.id_empleado;
-                    historialDb.comentario = obj.comentario;
-
-                    db.SaveChanges();
-                    TempData["MensajeExito"] = "Registro de trazabilidad actualizado correctamente.";
-                    return RedirectToAction("Index");
+                    TempData["Error"] = "El registro ya no existe.";
+                    return RedirectToAction(nameof(Index));
                 }
 
-                CargarCombos(obj);
-                return View(obj);
+                int idEnvioAnterior = existente.id_envio;
+
+                existente.id_envio = modelo.id_envio;
+                existente.id_estado = modelo.id_estado;
+                existente.id_agencia = modelo.id_agencia;
+                existente.id_empleado = modelo.id_empleado;
+                existente.fecha_hora = modelo.fecha_hora;
+                existente.comentario = modelo.comentario;
+
+                db.SaveChanges();
+
+                SincronizarEstadoEnvio(existente.id_envio);
+                if (idEnvioAnterior != existente.id_envio)
+                {
+                    SincronizarEstadoEnvio(idEnvioAnterior);
+                }
+
+                TempData["Exito"] = "Evento de trazabilidad actualizado correctamente.";
+                return RedirectToAction(nameof(Index), new { idEnvio = existente.id_envio });
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                CargarCombos(obj);
-                return View(obj);
+                ModelState.AddModelError(string.Empty, "Ocurrió un error al actualizar la trazabilidad.");
+                CargarCombos(
+                    idEnvio: modelo.id_envio,
+                    idAgencia: modelo.id_agencia,
+                    idEmpleado: modelo.id_empleado,
+                    idEstado: modelo.id_estado,
+                    soloEstadosActivos: false);
+                return View(modelo);
             }
         }
 
-        // POST: HistorialTrazabilidadController/Delete/5
+        // POST: HistorialTrazabilidad/Eliminar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id, [Bind("id_trazabilidad")] HistorialTrazabilidad obj)
+        public IActionResult Eliminar(int id)
         {
             try
             {
-                int idBuscar = id != 0 ? id : obj.id_trazabilidad;
-                var historial = db.historial_trazabilidad.Find(idBuscar);
-                if (historial != null)
+                var existente = db.historial_trazabilidad.Find(id);
+                if (existente == null)
                 {
-                    db.historial_trazabilidad.Remove(historial);
-                    db.SaveChanges();
-                    TempData["MensajeExito"] = "El registro de trazabilidad fue eliminado.";
-                    return RedirectToAction("Index");
+                    TempData["Error"] = "El registro no existe.";
+                    return RedirectToAction(nameof(Index));
                 }
-                return View(obj);
+
+                int idEnvio = existente.id_envio;
+                db.historial_trazabilidad.Remove(existente);
+                db.SaveChanges();
+
+                SincronizarEstadoEnvio(idEnvio);
+
+                TempData["Exito"] = "Evento de trazabilidad eliminado.";
+                return RedirectToAction(nameof(Index), new { idEnvio });
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                return View(obj);
+                TempData["Error"] = "No se pudo eliminar el registro.";
+                return RedirectToAction(nameof(Index));
             }
+        }
+
+        private void SincronizarEstadoEnvio(int idEnvio)
+        {
+            var envio = db.envio.Find(idEnvio);
+            if (envio == null) return;
+
+            var ultimoEvento = db.historial_trazabilidad
+                .Include(h => h.EstadoTrazabilidad)
+                .Where(h => h.id_envio == idEnvio)
+                .OrderByDescending(h => h.fecha_hora)
+                .ThenByDescending(h => h.id_trazabilidad)
+                .FirstOrDefault();
+
+            if (ultimoEvento?.EstadoTrazabilidad != null && !string.IsNullOrWhiteSpace(ultimoEvento.EstadoTrazabilidad.codigo))
+            {
+                envio.estado = ultimoEvento.EstadoTrazabilidad.codigo;
+                db.SaveChanges();
+            }
+        }
+
+        private void CargarCombos(
+            int? idEnvio = null,
+            int? idAgencia = null,
+            int? idEmpleado = null,
+            int? idEstado = null,
+            bool soloEstadosActivos = true)
+        {
+            ViewBag.Envios = new SelectList(
+                db.envio.OrderByDescending(e => e.id_envio).ToList(),
+                "id_envio",
+                "codigo",
+                idEnvio);
+
+            ViewBag.Agencias = new SelectList(
+                db.agencia.OrderBy(a => a.nombre).ToList(),
+                "id_agencia",
+                "nombre",
+                idAgencia);
+
+            ViewBag.Empleados = new SelectList(
+                db.empleado.OrderBy(em => em.nombres).ToList(),
+                "id_empleado",
+                "usuario",
+                idEmpleado);
+
+            var estadosQuery = db.estado_trazabilidad.AsQueryable();
+            if (soloEstadosActivos)
+            {
+                estadosQuery = estadosQuery.Where(est => est.estado || est.id_estado == idEstado);
+            }
+
+            var estados = estadosQuery
+                .OrderBy(est => est.id_estado)
+                .Select(est => new
+                {
+                    est.id_estado,
+                    Texto = est.nombre_visible + " (" + est.codigo + ")"
+                })
+                .ToList();
+
+            ViewBag.Estados = new SelectList(estados, "id_estado", "Texto", idEstado);
         }
 
         protected override void Dispose(bool disposing)
