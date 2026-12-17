@@ -1,0 +1,65 @@
+﻿<!-- 1. MODAL DE CONFIRMACIÓN (Eliminar / Cambiar Estado) -->
+<div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-labelledby="modalConfirmacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border shadow-lg rounded-3">
+            <div class="modal-header bg-danger text-white border-0">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalConfirmacionLabel">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>Confirmar Acción</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="mb-3">
+                    <span class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <i class="bi bi-trash3 fs-2"></i>
+                    </span>
+                </div>
+                <h5 class="fw-bold text-body-emphasis" id="modalConfirmacionTitulo">¿Estás seguro de eliminar este registro?</h5>
+                <p class="text-body-secondary small mb-0" id="modalConfirmacionMensaje">
+                    Esta acción cambiará el estado del registro y no podrá deshacerse fácilmente.
+                </p>
+            </div>
+            <div class="modal-footer bg-body-tertiary border-top justify-content-center gap-2 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                </button>
+                <a id="btnConfirmarAccion" href="#" class="btn btn-danger px-4 fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i>Sí, continuar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. MODAL DINÁMICO PARA FORMULARIOS (Crear / Editar / Detalle) -->
+<div class="modal fade" id="modalFormulario" tabindex="-1" aria-labelledby="modalFormularioLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border shadow-lg rounded-3">
+            <div class="modal-header bg-transparent border-bottom py-3">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalFormularioLabel">
+                    <span class="ce-logo-box" style="width: 30px; height: 30px;">
+                        <i class="bi bi-window-sidebar small"></i>
+                    </span>
+                    <span id="modalFormularioTitulo">Gestión de Registro</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4" id="modalFormularioCuerpo">
+                <!-- Aquí se inyecta el contenido dinámicamente -->
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* para usarel model importar *@
+@* function confirmarEliminar(url, nombreItem) {
+    document.getElementById('btnConfirmarAccion').href = url;
+    document.getElementById('modalConfirmacionTitulo').innerText = `¿Eliminar "${nombreItem}"?`;
+    new bootstrap.Modal(document.getElementById('modalConfirmacion')).show();
+} *@

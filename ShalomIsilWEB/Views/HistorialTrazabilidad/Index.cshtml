@@ -1,0 +1,116 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.HistorialTrazabilidad>
+
+@{
+    ViewData["Title"] = "Historial de Trazabilidad";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Historial de Trazabilidad", "Consulta y registra los movimientos y cambios de estado de cada envío.", "bi-clock-history", "Nuevo Registro", Url.Action("Create", "HistorialTrazabilidad"))' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Eventos de Trazabilidad</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 290px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorTrazabilidad" class="form-control border-start-0 ps-0" placeholder="Buscar envío, estado o ubicación..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaTrazabilidad">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 90px;">ID</th>
+                    <th>Envío</th>
+                    <th>Estado / Ubicación</th>
+                    <th style="width: 175px;">Fecha</th>
+                    <th class="text-end pe-4" style="width: 190px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-clock-history fs-1 d-block mb-2 opacity-50"></i>
+                            No hay eventos de trazabilidad registrados todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-semibold text-body-emphasis">#@item.id_trazabilidad</td>
+                            <td>
+                                <div class="fw-semibold text-body-emphasis">
+                                    @(item.Envio?.codigo ?? $"Envío #{item.id_envio}")
+                                </div>
+                                <small class="text-body-secondary">
+                                    @(item.Agencia?.nombre ?? "Sin agencia")
+                                </small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-1">
+                                    @(item.EstadoTrazabilidad?.codigo ?? $"Estado #{item.id_estado}")
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(item.comentario))
+                                {
+                                    <div class="small text-body-secondary mt-1">@item.comentario</div>
+                                }
+                            </td>
+                            <td class="small text-body-secondary">
+                                @(item.fecha_hora?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.id_trazabilidad"
+                                       class="btn btn-outline-primary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar evento">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.id_trazabilidad"
+                                       class="btn btn-outline-secondary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.id_trazabilidad"
+                                       class="btn btn-outline-danger"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Eliminar evento">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorTrazabilidad')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaTrazabilidad tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

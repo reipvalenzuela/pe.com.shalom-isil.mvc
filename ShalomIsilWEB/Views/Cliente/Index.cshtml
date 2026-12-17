@@ -1,0 +1,150 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.Cliente>
+
+@{
+    ViewData["Title"] = "Clientes";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Gestión de Clientes", "Administra los remitentes y destinatarios registrados en el sistema.", "bi-people", "Nuevo Cliente", Url.Action("Create", "Cliente"))' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Listado de Clientes</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 280px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorClientes" class="form-control border-start-0 ps-0" placeholder="Buscar cliente, documento o correo..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaClientes">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 170px;">Documento</th>
+                    <th>Cliente / Razón Social</th>
+                    <th>Contacto y Ubigeo</th>
+                    <th class="text-center" style="width: 130px;">Estado</th>
+                    <th class="text-end pe-4" style="width: 210px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-people fs-1 d-block mb-2 opacity-50"></i>
+                            No hay clientes registrados todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var ubigeoTexto = string.Join(" / ", new[]
+                        {
+                            item.Departamento?.descripcion,
+                            item.Provincia?.descripcion,
+                            item.Distrito?.descripcion
+                        }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-body-emphasis">@item.numero_documento</div>
+                                <small class="text-body-secondary">@(item.TipoDocumento?.descripcion ?? "Documento")</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-body-emphasis">@item.nombres_razon_social</div>
+                                <small class="text-body-secondary">ID #@item.id_cliente</small>
+                            </td>
+                            <td>
+                                <div class="small text-body-emphasis">
+                                    @(string.IsNullOrWhiteSpace(item.telefono) ? "-" : item.telefono)
+                                    @if (!string.IsNullOrWhiteSpace(item.correo))
+                                    {
+                                        <span class="text-body-secondary">· @item.correo</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(ubigeoTexto))
+                                {
+                                    <small class="text-body-secondary">
+                                        <i class="bi bi-geo-alt me-1"></i>@ubigeoTexto
+                                    </small>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (item.estado)
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-1">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Activo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3 py-1">
+                                        <i class="bi bi-x-circle-fill me-1"></i>Inactivo
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.id_cliente"
+                                       class="btn btn-outline-primary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar cliente">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.id_cliente"
+                                       class="btn btn-outline-secondary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (item.estado)
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.id_cliente"
+                                           class="btn btn-outline-danger"
+                                           data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Deshabilitar cliente">
+                                            <i class="bi bi-trash3"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Enable" asp-route-id="@item.id_cliente"
+                                           class="btn btn-outline-success"
+                                           data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Habilitar cliente">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorClientes')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaClientes tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

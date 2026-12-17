@@ -1,0 +1,205 @@
+﻿@{
+    ViewData["Title"] = "Ingreso al Sistema";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shalom | @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/shalom-theme.css" asp-append-version="true" />
+
+    <style>
+        .login-bg {
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.22), transparent 42%), radial-gradient(circle at 85% 80%, rgba(109, 40, 217, 0.18), transparent 45%), var(--bs-tertiary-bg);
+        }
+
+        [data-bs-theme="dark"] .login-bg {
+            background: radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.28), transparent 45%), radial-gradient(circle at 85% 80%, rgba(91, 33, 182, 0.22), transparent 48%), #0f1117;
+        }
+    </style>
+</head>
+
+<body class="login-bg d-flex flex-column justify-content-between min-vh-100">
+
+        <nav class="navbar navbar-expand-lg ce-navbar">
+            <div class="container py-1">
+                <div class="d-flex justify-content-between align-items-center w-100">
+                    <!-- Marca / Logo a la izquierda -->
+                    <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-primary m-0"
+                       asp-area="" asp-controller="Rastreo" asp-action="Index">
+                        <span class="ce-logo-box">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </span>
+                        <span class="fs-5">Shalom</span>
+                    </a>
+
+                    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarPublico" aria-controls="navbarPublico"
+                            aria-expanded="false" aria-label="Alternar navegación">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse" id="navbarPublico">
+                    <!-- Acciones derechas: Botón Ingreso + Switch Tema -->
+                    <div class="d-flex align-items-center justify-content-lg-end gap-2 mt-3 mt-lg-0 ms-lg-auto flex-shrink-0">
+                        <a asp-controller="Rastreo" asp-action="Index"
+                           class="btn btn-sm btn-primary fw-semibold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2 shadow-sm">
+                            <i class="bi bi-arrow-left"></i>
+                            <span>Volver</span>
+                        </a>
+
+                        <button class="btn btn-link nav-link px-2 d-flex align-items-center gap-1"
+                                id="btnTema" type="button" title="Cambiar tema">
+                            <i class="bi bi-moon-stars-fill" id="iconoTema"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+    <!-- Tarjeta Central de Login -->
+    <main class="container d-flex justify-content-center align-items-center my-auto py-4">
+        <div class="card login-card rounded-4 bg-body bg-opacity-75 shadow-sm" style="width: 100%; max-width: 420px;">
+            <div class="card-body p-4 p-sm-5">
+
+                <!-- Encabezado de marca -->
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center gap-2 mb-1">
+                        <span class="badge-blue-soft p-2 rounded-3 d-inline-flex align-items-center justify-content-center">
+                            <span class="ce-logo-box">
+                                <i class="bi bi-box-seam-fill"></i>
+                            </span>
+                        </span>
+                        <h4 class="fw-bold mb-0 text-ce-purple">Shalom</h4>
+                    </div>
+                    <p class="text-body-secondary small mb-0">Acceso al sistema interno de gestión</p>
+                </div>
+
+                <!-- Alerta de error del controlador -->
+                @if (ViewBag.mensaje != null)
+                {
+                    <div class="alert alert-danger fade show d-flex align-items-center justify-content-between gap-2 py-2 px-3 small rounded-3 mb-4" role="alert">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                            <span class="fw-medium">@ViewBag.mensaje</span>
+                        </div>
+                        <button type="button" class="btn-close btn-sm flex-shrink-0" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                }
+
+                <!-- Formulario -->
+                <form asp-action="Index" method="post" class="needs-validation" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="txtUsu" class="form-label fw-semibold small text-body-emphasis">Usuario</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text" class="form-control" id="txtUsu" name="txtUsu"
+                                   value="@ViewBag.UsuarioIngresado"
+                                   placeholder="Ingresa tu usuario" autofocus required />
+                            <div class="invalid-feedback">
+                                Por favor, ingresa tu usuario.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="txtCla" class="form-label fw-semibold small text-body-emphasis">Clave</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password" class="form-control border-end-0" id="txtCla" name="txtCla"
+                                   placeholder="••••••••" required />
+                            <button type="button" class="input-group-text bg-body-tertiary text-body-secondary border-start-0"
+                                    id="btnVerClave" tabindex="-1" title="Mostrar/ocultar clave" style="cursor: pointer;">
+                                <i class="bi bi-eye" id="iconoClave"></i>
+                            </button>
+                            <div class="invalid-feedback">
+                                Por favor, ingresa tu clave.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button class="btn btn-primary fw-semibold py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm"
+                                type="submit">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Ingresar</span>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-3 text-center text-body-secondary small">
+        &copy; @DateTime.Now.Year - ShalomIsilWEB
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+            // Sincronizar ícono del tema al cargar
+            (() => {
+                const html = document.documentElement;
+                const btnTema = document.getElementById("btnTema");
+                const iconoTema = document.getElementById("iconoTema");
+                const claveTema = "shalom-theme-mode";
+
+                function aplicarTema(tema) {
+                    html.setAttribute("data-bs-theme", tema);
+                    localStorage.setItem(claveTema, tema);
+                    if (iconoTema) {
+                        iconoTema.className = tema === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+                    }
+                }
+
+                const guardado = localStorage.getItem(claveTema);
+                if (guardado === "dark" || guardado === "light") {
+                    aplicarTema(guardado);
+                }
+
+                if (btnTema) {
+                    btnTema.addEventListener("click", function () {
+                        const actual = html.getAttribute("data-bs-theme") === "dark" ? "dark" : "light";
+                        aplicarTema(actual === "dark" ? "light" : "dark");
+                    });
+                }
+            })();
+
+            // Validación Bootstrap
+            (() => {
+                'use strict';
+                const forms = document.querySelectorAll('.needs-validation');
+                Array.from(forms).forEach(form => {
+                    form.addEventListener('submit', event => {
+                        if (!form.checkValidity()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            })();
+
+            // Mostrar / Ocultar contraseña
+            document.getElementById('btnVerClave')?.addEventListener('click', function () {
+                const inputClave = document.getElementById('txtCla');
+                const iconoClave = document.getElementById('iconoClave');
+                const esPassword = inputClave.type === 'password';
+                inputClave.type = esPassword ? 'text' : 'password';
+                iconoClave.className = esPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+    </script>
+</body>
+</html>

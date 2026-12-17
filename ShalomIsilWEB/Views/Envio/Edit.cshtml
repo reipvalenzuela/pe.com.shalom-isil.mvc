@@ -1,0 +1,197 @@
+﻿@model ShalomIsilWEB.Models.Envio
+
+@{
+    ViewData["Title"] = "Editar Envío";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Envío
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    @Model.codigo (#@Model.id_envio)
+                </span>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.id_envio" method="post">
+                <input type="hidden" asp-for="id_envio" />
+
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label asp-for="codigo" class="form-label fw-semibold text-body-emphasis">
+                                Código de Envío <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-upc-scan"></i>
+                                </span>
+                                <input asp-for="codigo" class="form-control" autofocus required />
+                            </div>
+                            <span asp-validation-for="codigo" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="estado" class="form-label fw-semibold text-body-emphasis">
+                                Estado <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="estado" class="form-select" required>
+                                <option value="REGISTRADO">REGISTRADO</option>
+                                <option value="EN_TRANSITO">EN_TRANSITO</option>
+                                <option value="EN_AGENCIA_DESTINO">EN_AGENCIA_DESTINO</option>
+                                <option value="ENTREGADO">ENTREGADO</option>
+                                <option value="DEVUELTO">DEVUELTO</option>
+                                <option value="ANULADO">ANULADO</option>
+                            </select>
+                            <span asp-validation-for="estado" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="fecha_entrega" class="form-label fw-semibold text-body-emphasis">
+                                Fecha de Entrega
+                            </label>
+                            <input asp-for="fecha_entrega" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="fecha_entrega" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia_origen" class="form-label fw-semibold text-body-emphasis">
+                                Agencia de Origen <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_agencia_origen" asp-items="ViewBag.id_agencia_origen" class="form-select" required>
+                                <option value="">Seleccione origen...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia_origen" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia_destino" class="form-label fw-semibold text-body-emphasis">
+                                Agencia de Destino <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_agencia_destino" asp-items="ViewBag.id_agencia_destino" class="form-select" required>
+                                <option value="">Seleccione destino...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia_destino" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_remitente" class="form-label fw-semibold text-body-emphasis">
+                                Remitente <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_remitente" asp-items="ViewBag.id_remitente" class="form-select" required>
+                                <option value="">Seleccione remitente...</option>
+                            </select>
+                            <span asp-validation-for="id_remitente" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_destinatario" class="form-label fw-semibold text-body-emphasis">
+                                Destinatario <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_destinatario" asp-items="ViewBag.id_destinatario" class="form-select" required>
+                                <option value="">Seleccione destinatario...</option>
+                            </select>
+                            <span asp-validation-for="id_destinatario" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_empleado_registro" class="form-label fw-semibold text-body-emphasis">
+                                Empleado que Registra <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_empleado_registro" asp-items="ViewBag.id_empleado_registro" class="form-select" required>
+                                <option value="">Seleccione empleado...</option>
+                            </select>
+                            <span asp-validation-for="id_empleado_registro" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="tipo_comprobante" class="form-label fw-semibold text-body-emphasis">
+                                Tipo de Comprobante
+                            </label>
+                            <select asp-for="tipo_comprobante" class="form-select">
+                                <option value="">Seleccione comprobante...</option>
+                                <option value="BOLETA">BOLETA</option>
+                                <option value="FACTURA">FACTURA</option>
+                                <option value="GUIA">GUÍA</option>
+                            </select>
+                            <span asp-validation-for="tipo_comprobante" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="metodo_pago" class="form-label fw-semibold text-body-emphasis">
+                                Método de Pago
+                            </label>
+                            <select asp-for="metodo_pago" class="form-select">
+                                <option value="">Seleccione método...</option>
+                                <option value="EFECTIVO">EFECTIVO</option>
+                                <option value="YAPE">YAPE</option>
+                                <option value="PLIN">PLIN</option>
+                                <option value="TARJETA">TARJETA</option>
+                                <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                            </select>
+                            <span asp-validation-for="metodo_pago" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="total_pagado" class="form-label fw-semibold text-body-emphasis">
+                                Total Pagado (S/)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">S/</span>
+                                <input asp-for="total_pagado" type="number" step="0.01" min="0" class="form-control" />
+                            </div>
+                            <span asp-validation-for="total_pagado" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="dni_receptor" class="form-label fw-semibold text-body-emphasis">
+                                DNI del Receptor
+                            </label>
+                            <input asp-for="dni_receptor" class="form-control" />
+                            <span asp-validation-for="dni_receptor" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="nombre_receptor" class="form-label fw-semibold text-body-emphasis">
+                                Nombre del Receptor
+                            </label>
+                            <input asp-for="nombre_receptor" class="form-control" />
+                            <span asp-validation-for="nombre_receptor" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="observaciones" class="form-label fw-semibold text-body-emphasis">
+                                Observaciones
+                            </label>
+                            <textarea asp-for="observaciones" rows="2" class="form-control"></textarea>
+                            <span asp-validation-for="observaciones" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Actualizar Envío</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

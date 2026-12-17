@@ -1,0 +1,91 @@
+﻿@model ShalomIsilWEB.Models.HistorialTrazabilidad
+
+@{
+    ViewData["Title"] = "Nuevo Evento de Trazabilidad";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    var fechaActualInput = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-plus-circle me-2 text-primary"></i>Registrar Evento de Trazabilidad
+                </span>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_envio" class="form-label fw-semibold text-body-emphasis">
+                                Envío <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_envio" asp-items="ViewBag.id_envio" class="form-select" autofocus required>
+                                <option value="">Seleccione un envío...</option>
+                            </select>
+                            <span asp-validation-for="id_envio" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_estado" class="form-label fw-semibold text-body-emphasis">
+                                Estado de Trazabilidad <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_estado" asp-items="ViewBag.id_estado" class="form-select" required>
+                                <option value="">Seleccione un estado...</option>
+                            </select>
+                            <span asp-validation-for="id_estado" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia" class="form-label fw-semibold text-body-emphasis">
+                                Agencia
+                            </label>
+                            <select asp-for="id_agencia" asp-items="ViewBag.id_agencia" class="form-select">
+                                <option value="">Seleccione una agencia...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="fecha_hora" class="form-label fw-semibold text-body-emphasis">
+                                Fecha registro
+                            </label>
+                            <input asp-for="fecha_hora" type="datetime-local" class="form-control" value="@fechaActualInput" />
+                            <span asp-validation-for="fecha_hora" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="comentario" class="form-label fw-semibold text-body-emphasis">
+                                Observación
+                            </label>
+                            <textarea asp-for="comentario" rows="3" class="form-control" placeholder="Detalle del movimiento, incidencia o llegada..."></textarea>
+                            <span asp-validation-for="comentario" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

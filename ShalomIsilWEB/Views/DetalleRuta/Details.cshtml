@@ -1,0 +1,65 @@
+﻿@model ShalomIsilWEB.Models.DetalleRuta
+
+@{
+    ViewData["Title"] = "Detalle de Asignación";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    var rutaTexto = Model.Ruta != null
+        ? $"Ruta #{Model.Ruta.id_ruta}: {Model.Ruta.AgenciaOrigen?.nombre ?? "Origen"} → {Model.Ruta.AgenciaDestino?.nombre ?? "Destino"}"
+        : $"Ruta #{Model.id_ruta}";
+
+    var paqueteTexto = Model.Paquete != null
+        ? $"Paquete #{Model.Paquete.id_paquete} ({Model.Paquete.peso_kg:0.##} kg)"
+        : $"Paquete #{Model.id_paquete}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>Detalle de Asignación
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_detalle
+                </span>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <span class="text-body-secondary small d-block mb-1">Ruta Asignada</span>
+                        <div class="p-3 rounded-3 bg-body-tertiary border fw-semibold text-body-emphasis">
+                            <i class="bi bi-signpost-split me-2 text-primary"></i>@rutaTexto
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <span class="text-body-secondary small d-block mb-1">Paquete</span>
+                        <div class="p-3 rounded-3 bg-body-tertiary border fw-semibold text-body-emphasis">
+                            <i class="bi bi-box me-2 text-primary"></i>@paqueteTexto
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <span class="text-body-secondary small d-block mb-1">Fecha de llegada estimada</span>
+                        <div class="p-3 rounded-3 bg-body-tertiary border text-body-emphasis">
+                            @(Model?.Ruta?.fecha_llegada?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.id_detalle" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                    <i class="bi bi-pencil-square"></i>
+                    <span>Editar</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

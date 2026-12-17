@@ -1,0 +1,111 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.LogAuditoria>
+
+@{
+    ViewData["Title"] = "Logs de Auditoría";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Auditoría del Sistema", "Consulta los registros generados automáticamente por las operaciones del sistema.", "bi-journal-text", "", "")' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Historial de Auditoría</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 290px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorLogs" class="form-control border-start-0 ps-0" placeholder="Buscar acción, tabla o usuario..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaLogs">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 90px;">ID</th>
+                    <th>Acción / Entidad</th>
+                    <th>Usuario / Detalle</th>
+                    <th style="width: 175px;">Fecha</th>
+                    <th class="text-end pe-4" style="width: 110px;">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-journal-x fs-1 d-block mb-2 opacity-50"></i>
+                            No hay registros de auditoría todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var empleadoNombre = item.Empleado != null
+                            ? $"{item.Empleado.nombres} {item.Empleado.apellidos}".Trim()
+                            : (item.id_empleado.HasValue ? $"Empleado #{item.id_empleado}" : "Sistema");
+
+                        <tr>
+                            <td class="ps-4 fw-semibold text-body-emphasis">#@item.id_log</td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-1">
+                                    @(string.IsNullOrWhiteSpace(item.accion) ? "ACCIÓN" : item.accion)
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(item.tabla_afectada))
+                                {
+                                    <div class="small text-body-secondary mt-1">
+                                        <i class="bi bi-table me-1"></i>@item.tabla_afectada
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="small fw-semibold text-body-emphasis">@empleadoNombre</div>
+                                @if (!string.IsNullOrWhiteSpace(item.detalle))
+                                {
+                                    <div class="small text-body-secondary text-truncate" style="max-width: 360px;">
+                                        @item.detalle
+                                    </div>
+                                }
+                            </td>
+                            <td class="small text-body-secondary">
+                                @(item.fecha_hora?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Details" asp-route-id="@item.id_log"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorLogs')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaLogs tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

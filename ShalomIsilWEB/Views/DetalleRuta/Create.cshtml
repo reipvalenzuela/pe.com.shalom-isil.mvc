@@ -1,0 +1,80 @@
+﻿@model ShalomIsilWEB.Models.DetalleRuta
+
+@{
+    ViewData["Title"] = "Nueva Asignación de Ruta";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    var fechaEstimada = DateTime.Now.AddDays(2);
+    var fechaEstimadaInput = fechaEstimada.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-plus-circle me-2 text-primary"></i>Asignar Paquete a Ruta
+                </span>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="id_ruta" class="form-label fw-semibold text-body-emphasis">
+                                Ruta <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_ruta" asp-items="ViewBag.id_ruta" class="form-select" autofocus required>
+                                <option value="">Seleccione una ruta...</option>
+                            </select>
+                            <span asp-validation-for="id_ruta" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="id_paquete" class="form-label fw-semibold text-body-emphasis">
+                                Paquete <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_paquete" asp-items="ViewBag.id_paquete" class="form-select" required>
+                                <option value="">Seleccione un paquete...</option>
+                            </select>
+                            <span asp-validation-for="id_paquete" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Ruta.fecha_llegada" class="form-label fw-semibold text-body-emphasis">
+                                Fecha de llegada estimada
+                            </label>
+                            <input asp-for="Ruta.fecha_llegada"
+                                   type="datetime-local"
+                                   class="form-control"
+                                   value="@fechaEstimadaInput" />
+                            <small class="text-body-secondary d-block mt-1">
+                                Calculada automáticamente: @fechaEstimada.ToString("dd/MM/yyyy HH:mm")
+                            </small>
+                            <span asp-validation-for="Ruta.fecha_llegada" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,140 @@
+﻿@model IEnumerable<ShalomIsilWEB.Models.Envio>
+
+@{
+    ViewData["Title"] = "Envíos";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    int totalRegistros = Model.Count();
+}
+
+<partial name="~/Views/Includes/Card.cshtml"
+         model='("Gestión de Envíos", "Administra los envíos registrados, rutas entre agencias, comprobantes y estados operativos.", "bi-box-seam", "Nuevo Envío", Url.Action("Create", "Envio"))' />
+
+<div class="card border shadow-sm rounded-3 bg-body">
+    <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold text-body-emphasis">Listado de Envíos</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                @totalRegistros registros
+            </span>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 300px;">
+            <span class="input-group-text bg-body-tertiary border-end-0 text-body-secondary">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="buscadorEnvios" class="form-control border-start-0 ps-0" placeholder="Buscar código, remitente, agencia o estado..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaEnvios">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 155px;">Código</th>
+                    <th>Remitente / Destinatario</th>
+                    <th>Origen → Destino</th>
+                    <th class="text-end" style="width: 120px;">Total</th>
+                    <th class="text-center" style="width: 145px;">Estado</th>
+                    <th class="text-end pe-4" style="width: 190px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-body-secondary">
+                            <i class="bi bi-box-seam fs-1 d-block mb-2 opacity-50"></i>
+                            No hay envíos registrados todavía.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var estadoUpper = (item.estado ?? "REGISTRADO").ToUpperInvariant();
+                        var badgeClass = estadoUpper switch
+                        {
+                            "ENTREGADO" => "bg-success bg-opacity-10 text-success border-success border-opacity-25",
+                            "ANULADO" or "CANCELADO" => "bg-danger bg-opacity-10 text-danger border-danger border-opacity-25",
+                            "EN_TRANSITO" or "EN TRANSITO" or "EN RUTA" => "bg-info bg-opacity-10 text-info border-info border-opacity-25",
+                            _ => "bg-primary bg-opacity-10 text-primary border-primary border-opacity-25"
+                        };
+
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-body-emphasis">@item.codigo</div>
+                                <small class="text-body-secondary">
+                                    @(item.fecha_registro?.ToString("dd/MM/yyyy HH:mm") ?? $"ID #{item.id_envio}")
+                                </small>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold text-body-emphasis">
+                                    <i class="bi bi-send me-1 text-primary"></i>@(item.Remitente?.nombres_razon_social ?? "-")
+                                </div>
+                                <div class="small text-body-secondary">
+                                    <i class="bi bi-inbox me-1"></i>@(item.Destinatario?.nombres_razon_social ?? "-")
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small fw-medium text-body-emphasis">
+                                    @(item.AgenciaOrigen?.nombre ?? "-")
+                                    <i class="bi bi-arrow-right mx-1 text-body-secondary"></i>
+                                    @(item.AgenciaDestino?.nombre ?? "-")
+                                </div>
+                                <small class="text-body-secondary">
+                                    @(string.IsNullOrWhiteSpace(item.tipo_comprobante) ? "Sin comprobante" : item.tipo_comprobante)
+                                </small>
+                            </td>
+                            <td class="text-end fw-semibold text-body-emphasis small">
+                                @($"S/ {item?.total_pagado:N2}")
+                            </td>
+                            <td class="text-center">
+                                <span class="badge @badgeClass border rounded-pill px-3 py-1">
+                                    @estadoUpper
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.id_envio"
+                                       class="btn btn-outline-primary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar envío">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.id_envio"
+                                       class="btn btn-outline-secondary"
+                                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (estadoUpper != "ANULADO")
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.id_envio"
+                                           class="btn btn-outline-danger"
+                                           data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Anular envío">
+                                            <i class="bi bi-x-octagon"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('buscadorEnvios')?.addEventListener('keyup', function () {
+            const filtro = this.value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaEnvios tbody tr');
+
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                fila.style.display = texto.includes(filtro) ? '' : 'none';
+            });
+        });
+    </script>
+}

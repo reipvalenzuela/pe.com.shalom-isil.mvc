@@ -1,0 +1,73 @@
+﻿@model ShalomIsilWEB.Models.CategoriaPaquete
+
+@{
+    ViewData["Title"] = "Detalle de Categoría";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>Detalle de la Categoría
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_categoria
+                </span>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <span class="text-body-secondary small d-block mb-1">Nombre</span>
+                    <div class="p-3 rounded-3 bg-body-tertiary border fw-semibold text-body-emphasis">
+                        <i class="bi bi-tag me-2 text-primary"></i>@Model.nombre
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="text-body-secondary small d-block mb-1">Descripción</span>
+                    <div class="p-3 rounded-3 bg-body-tertiary border text-body-emphasis small">
+                        @(string.IsNullOrWhiteSpace(Model.descripcion) ? "Sin descripción registrada." : Model.descripcion)
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-body-secondary small d-block mb-1">Estado actual</span>
+                    @if (Model.estado)
+                    {
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>Activo
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3 py-2">
+                            <i class="bi bi-x-circle-fill me-1"></i>Inactivo
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+                <div class="d-flex gap-2">
+                    @if (!Model.estado)
+                    {
+                        <a asp-action="Enable" asp-route-id="@Model.id_categoria" class="btn btn-outline-success d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            <span>Habilitar</span>
+                        </a>
+                    }
+                    <a asp-action="Edit" asp-route-id="@Model.id_categoria" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-pencil-square"></i>
+                        <span>Editar</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

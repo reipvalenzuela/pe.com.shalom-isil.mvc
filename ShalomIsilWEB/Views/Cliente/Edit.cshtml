@@ -1,0 +1,246 @@
+﻿@model ShalomIsilWEB.Models.Cliente
+
+@{
+    ViewData["Title"] = "Editar Cliente";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Cliente
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_cliente
+                </span>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.id_cliente" method="post">
+                <input type="hidden" asp-for="id_cliente" />
+
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_tipo_documento" class="form-label fw-semibold text-body-emphasis">
+                                Tipo de Documento <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_tipo_documento" asp-items="ViewBag.id_tipo_documento" class="form-select" required>
+                                <option value="">Seleccione un tipo...</option>
+                            </select>
+                            <span asp-validation-for="id_tipo_documento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="numero_documento" class="form-label fw-semibold text-body-emphasis">
+                                Número de Documento <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-card-text"></i>
+                                </span>
+                                <input asp-for="numero_documento" class="form-control" autofocus required />
+                            </div>
+                            <span asp-validation-for="numero_documento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_sexo" class="form-label fw-semibold text-body-emphasis">
+                                Sexo
+                            </label>
+                            <select asp-for="id_sexo" asp-items="ViewBag.id_sexo" class="form-select">
+                                <option value="">No especificado...</option>
+                            </select>
+                            <span asp-validation-for="id_sexo" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-8">
+                            <label asp-for="nombres_razon_social" class="form-label fw-semibold text-body-emphasis">
+                                Nombres o Razón Social <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-person-badge"></i>
+                                </span>
+                                <input asp-for="nombres_razon_social" class="form-control" required />
+                            </div>
+                            <span asp-validation-for="nombres_razon_social" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="telefono" class="form-label fw-semibold text-body-emphasis">
+                                Teléfono
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                <input asp-for="telefono" class="form-control" />
+                            </div>
+                            <span asp-validation-for="telefono" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="correo" class="form-label fw-semibold text-body-emphasis">
+                                Correo Electrónico
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input asp-for="correo" type="email" class="form-control" />
+                            </div>
+                            <span asp-validation-for="correo" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="password_hash" class="form-label fw-semibold text-body-emphasis">
+                                Nueva Contraseña
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input asp-for="password_hash" type="password" class="form-control" value="" placeholder="Déjalo en blanco para mantener la actual" />
+                            </div>
+                            <span asp-validation-for="password_hash" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="direccion" class="form-label fw-semibold text-body-emphasis">
+                                Dirección
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-geo-alt"></i>
+                                </span>
+                                <input asp-for="direccion" class="form-control" />
+                            </div>
+                            <span asp-validation-for="direccion" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_departamento" class="form-label fw-semibold text-body-emphasis">
+                                Departamento
+                            </label>
+                            <select asp-for="id_departamento" id="ddlDepartamento" asp-items="ViewBag.id_departamento" class="form-select">
+                                <option value="">Seleccione un departamento...</option>
+                            </select>
+                            <span asp-validation-for="id_departamento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_provincia" class="form-label fw-semibold text-body-emphasis">
+                                Provincia
+                            </label>
+                            <select asp-for="id_provincia" id="ddlProvincia" asp-items="ViewBag.id_provincia" class="form-select">
+                                <option value="">Seleccione una provincia...</option>
+                            </select>
+                            <span asp-validation-for="id_provincia" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_distrito" class="form-label fw-semibold text-body-emphasis">
+                                Distrito
+                            </label>
+                            <select asp-for="id_distrito" id="ddlDistrito" asp-items="ViewBag.id_distrito" class="form-select">
+                                <option value="">Seleccione un distrito...</option>
+                            </select>
+                            <span asp-validation-for="id_distrito" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 pt-2">
+                            <label class="form-label fw-semibold text-body-emphasis d-block">Estado</label>
+                            <div class="form-check form-switch">
+                                <input asp-for="estado" class="form-check-input" type="checkbox" role="switch" id="switchEstado" />
+                                <label class="form-check-label fw-medium" for="switchEstado" id="labelEstado">
+                                    @(Model.estado ? "Activo" : "Inactivo")
+                                </label>
+                            </div>
+                            <span asp-validation-for="estado" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        (function () {
+            const ddlDep = document.getElementById('ddlDepartamento');
+            const ddlProv = document.getElementById('ddlProvincia');
+            const ddlDist = document.getElementById('ddlDistrito');
+            const switchEstado = document.getElementById('switchEstado');
+            const labelEstado = document.getElementById('labelEstado');
+
+            switchEstado?.addEventListener('change', function () {
+                if (labelEstado) labelEstado.textContent = this.checked ? 'Activo' : 'Inactivo';
+            });
+
+            function resetSelect(selectEl, placeholderText) {
+                if (!selectEl) return;
+                selectEl.innerHTML = `<option value="">${placeholderText}</option>`;
+            }
+
+            ddlDep?.addEventListener('change', async function () {
+                const idDep = this.value;
+                resetSelect(ddlProv, 'Seleccione una provincia...');
+                resetSelect(ddlDist, 'Seleccione un distrito...');
+                if (!idDep) return;
+
+                try {
+                    const resp = await fetch(`@Url.Action("ObtenerProvincias", "Ubigeo")?idDepartamento=${encodeURIComponent(idDep)}`);
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    data.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.id_provincia;
+                        opt.textContent = item.descripcion;
+                        ddlProv.appendChild(opt);
+                    });
+                } catch (e) {
+                    console.error(e);
+                }
+            });
+
+            ddlProv?.addEventListener('change', async function () {
+                const idProv = this.value;
+                resetSelect(ddlDist, 'Seleccione un distrito...');
+                if (!idProv) return;
+
+                try {
+                    const resp = await fetch(`@Url.Action("ObtenerDistritos", "Ubigeo")?idProvincia=${encodeURIComponent(idProv)}`);
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    data.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.id_distrito;
+                        opt.textContent = item.descripcion;
+                        ddlDist.appendChild(opt);
+                    });
+                } catch (e) {
+                    console.error(e);
+                }
+            });
+        })();
+    </script>
+}

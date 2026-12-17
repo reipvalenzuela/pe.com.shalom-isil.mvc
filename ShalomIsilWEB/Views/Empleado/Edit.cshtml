@@ -1,0 +1,170 @@
+﻿@model ShalomIsilWEB.Models.Empleado
+
+@{
+    ViewData["Title"] = "Editar Empleado";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Empleado
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_empleado
+                </span>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.id_empleado" method="post">
+                <input type="hidden" asp-for="id_empleado" />
+
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="nombres" class="form-label fw-semibold text-body-emphasis">
+                                Nombres <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input asp-for="nombres" class="form-control" autofocus required />
+                            </div>
+                            <span asp-validation-for="nombres" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="apellidos" class="form-label fw-semibold text-body-emphasis">
+                                Apellidos <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input asp-for="apellidos" class="form-control" required />
+                            </div>
+                            <span asp-validation-for="apellidos" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_tipo_documento" class="form-label fw-semibold text-body-emphasis">
+                                Tipo de Documento <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_tipo_documento" asp-items="ViewBag.id_tipo_documento" class="form-select" required>
+                                <option value="">Seleccione un tipo...</option>
+                            </select>
+                            <span asp-validation-for="id_tipo_documento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="numero_documento" class="form-label fw-semibold text-body-emphasis">
+                                Número de Documento <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-card-text"></i>
+                                </span>
+                                <input asp-for="numero_documento" class="form-control" required />
+                            </div>
+                            <span asp-validation-for="numero_documento" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label asp-for="id_sexo" class="form-label fw-semibold text-body-emphasis">
+                                Sexo
+                            </label>
+                            <select asp-for="id_sexo" asp-items="ViewBag.id_sexo" class="form-select">
+                                <option value="">No especificado...</option>
+                            </select>
+                            <span asp-validation-for="id_sexo" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_agencia" class="form-label fw-semibold text-body-emphasis">
+                                Agencia Asignada <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_agencia" asp-items="ViewBag.id_agencia" class="form-select" required>
+                                <option value="">Seleccione una agencia...</option>
+                            </select>
+                            <span asp-validation-for="id_agencia" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="id_rol" class="form-label fw-semibold text-body-emphasis">
+                                Rol / Perfil <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="id_rol" asp-items="ViewBag.id_rol" class="form-select" required>
+                                <option value="">Seleccione un rol...</option>
+                            </select>
+                            <span asp-validation-for="id_rol" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="usuario" class="form-label fw-semibold text-body-emphasis">
+                                Usuario de Acceso <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-at"></i>
+                                </span>
+                                <input asp-for="usuario" class="form-control" autocomplete="username" required />
+                            </div>
+                            <span asp-validation-for="usuario" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="password_hash" class="form-label fw-semibold text-body-emphasis">
+                                Nueva Contraseña
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input asp-for="password_hash" type="password" class="form-control" value="" placeholder="Déjalo en blanco para conservar la actual" autocomplete="new-password" />
+                            </div>
+                            <span asp-validation-for="password_hash" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 pt-2">
+                            <label class="form-label fw-semibold text-body-emphasis d-block">Estado</label>
+                            <div class="form-check form-switch">
+                                <input asp-for="estado" class="form-check-input" type="checkbox" role="switch" id="switchEstado" />
+                                <label class="form-check-label fw-medium" for="switchEstado" id="labelEstado">
+                                    @(Model.estado ? "Activo" : "Inactivo")
+                                </label>
+                            </div>
+                            <span asp-validation-for="estado" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.getElementById('switchEstado')?.addEventListener('change', function () {
+            const label = document.getElementById('labelEstado');
+            if (label) label.textContent = this.checked ? 'Activo' : 'Inactivo';
+        });
+    </script>
+}

@@ -1,0 +1,148 @@
+﻿@using ShalomIsilWEB.Helpers
+@{
+    ViewData["Title"] = "Panel Principal";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+
+    var empleado = ViewBag.Empleado as string ?? Context.Session.GetString("empleado") ?? "Usuario";
+    var rol = ViewBag.Rol as string ?? Context.Session.GetString("rol") ?? "Operador";
+    var agencia = ViewBag.Agencia as string ?? Context.Session.GetString("agencia") ?? "";
+    var pantallas = PermisosHelper.ObtenerPantallas(Context.Session);
+}
+
+<!-- Hero de Bienvenida -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden bg-body">
+    <div class="card-body p-4 p-lg-5 position-relative"
+         style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(109, 40, 217, 0.04));">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <h2 class="fw-bold text-body-emphasis mb-2">
+                    ¡Bienvenido de nuevo, <span class="text-primary">@empleado</span>!
+                </h2>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge ce-badge-purple rounded-pill px-3 py-2 fw-semibold">
+                        <i class="bi bi-shield-check me-1"></i>Perfil: @rol
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(agencia))
+                    {
+                        <span class="badge bg-body-tertiary text-body-secondary border rounded-pill px-3 py-2 fw-medium">
+                            <i class="bi bi-shop me-1"></i>@agencia
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos Rápidos por Módulo -->
+<h6 class="text-uppercase fw-bold text-body-secondary small mb-3 px-1">Accesos Rápidos</h6>
+
+<div class="row g-3 g-md-4">
+    @if (pantallas.Contains("Envio"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Envio" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-box-seam fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Gestión de Envíos</h6>
+                        <p class="text-body-secondary small mb-0">Registra, consulta y administra guías, orígenes y destinos.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("HistorialTrazabilidad"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="HistorialTrazabilidad" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-diagram-3 fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Trazabilidad</h6>
+                        <p class="text-body-secondary small mb-0">Registra movimientos, entregas, incidencias y devoluciones.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("Cliente"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Cliente" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-people fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Clientes</h6>
+                        <p class="text-body-secondary small mb-0">Registra y actualiza remitentes y destinatarios.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("Agencia"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Agencia" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-shop fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Agencias</h6>
+                        <p class="text-body-secondary small mb-0">Administra sedes y puntos de despacho o recojo.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("EstadoTrazabilidad"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="EstadoTrazabilidad" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-secondary bg-opacity-10 text-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-list-check fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Estados de Trazabilidad</h6>
+                        <p class="text-body-secondary small mb-0">Configura códigos, nombres visibles e íconos del catálogo.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("Empleado"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Empleado" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-person-badge fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Empleados</h6>
+                        <p class="text-body-secondary small mb-0">Administra usuarios, roles y asignación de agencias.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
