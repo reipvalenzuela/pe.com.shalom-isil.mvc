@@ -7,6 +7,7 @@
     var rol = ViewBag.Rol as string ?? Context.Session.GetString("rol") ?? "Operador";
     var agencia = ViewBag.Agencia as string ?? Context.Session.GetString("agencia") ?? "";
     var pantallas = PermisosHelper.ObtenerPantallas(Context.Session);
+    var esAdmin = string.Equals(rol, "Administrador", StringComparison.OrdinalIgnoreCase);
 }
 
 <!-- Hero de Bienvenida -->
@@ -56,6 +57,60 @@
         </div>
     }
 
+    @if (pantallas.Contains("Paquete"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Paquete" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-archive fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Paquetes</h6>
+                        <p class="text-body-secondary small mb-0">Controla bultos, pesos, dimensiones y embalajes.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("Ruta"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Ruta" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-signpost-split fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Rutas</h6>
+                        <p class="text-body-secondary small mb-0">Administra trayectos, unidades y programación de viajes.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("DetalleRuta"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="DetalleRuta" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-geo fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Detalle de Ruta</h6>
+                        <p class="text-body-secondary small mb-0">Revisa escalas, paradas intermedias y asignación de carga.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
     @if (pantallas.Contains("HistorialTrazabilidad"))
     {
         <div class="col-sm-6 col-xl-3">
@@ -68,6 +123,24 @@
                         </div>
                         <h6 class="fw-bold text-body-emphasis mb-1">Trazabilidad</h6>
                         <p class="text-body-secondary small mb-0">Registra movimientos, entregas, incidencias y devoluciones.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("Devolucion"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Devolucion" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-arrow-return-left fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Devoluciones</h6>
+                        <p class="text-body-secondary small mb-0">Gestiona retornos, motivos y regularización de envíos.</p>
                     </div>
                 </div>
             </a>
@@ -140,6 +213,114 @@
                         </div>
                         <h6 class="fw-bold text-body-emphasis mb-1">Empleados</h6>
                         <p class="text-body-secondary small mb-0">Administra usuarios, roles y asignación de agencias.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("CategoriaPaquete"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="CategoriaPaquete" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-secondary bg-opacity-10 text-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-tags fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Categorías de Paquete</h6>
+                        <p class="text-body-secondary small mb-0">Mantén el catálogo de clasificaciones de carga.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("TipoDocumento"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="TipoDocumento" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-secondary bg-opacity-10 text-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-card-heading fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Tipos de Documento</h6>
+                        <p class="text-body-secondary small mb-0">Administra DNI, RUC, CE y otros documentos válidos.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (pantallas.Contains("Sexo"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Sexo" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-secondary bg-opacity-10 text-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-gender-ambiguous fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Sexo</h6>
+                        <p class="text-body-secondary small mb-0">Configura opciones de catálogo para personas y clientes.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (esAdmin && pantallas.Contains("Pantallas"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Pantallas" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-window-stack fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Pantallas y Permisos</h6>
+                        <p class="text-body-secondary small mb-0">Registra pantallas y asigna accesos por perfil.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (esAdmin && pantallas.Contains("Rol"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Rol" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-dark bg-opacity-10 text-body-emphasis d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-person-gear fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Roles</h6>
+                        <p class="text-body-secondary small mb-0">Administra los perfiles disponibles en el sistema.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    @if (esAdmin && pantallas.Contains("LogAuditoria"))
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="LogAuditoria" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 border shadow-sm rounded-4 bg-body">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-dark bg-opacity-10 text-body-emphasis d-inline-flex align-items-center justify-content-center mb-3"
+                             style="width: 46px; height: 46px;">
+                            <i class="bi bi-journal-text fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-body-emphasis mb-1">Log de Auditoría</h6>
+                        <p class="text-body-secondary small mb-0">Consulta el historial de acciones y cambios internos.</p>
                     </div>
                 </div>
             </a>

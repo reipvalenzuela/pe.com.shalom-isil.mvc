@@ -2,30 +2,51 @@
 @model (string Empleado, string Usuario, string Rol)
 @{
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var pantallas = PermisosHelper.ObtenerPantallas(Context.Session);
+
+    bool esAdmin = string.Equals(Model.Rol, "Administrador", StringComparison.OrdinalIgnoreCase);
 
     bool puedeMenu = pantallas.Contains("Menu");
     bool puedeEnvio = pantallas.Contains("Envio");
     bool puedeTrazabilidad = pantallas.Contains("HistorialTrazabilidad");
+    bool puedePaquete = pantallas.Contains("Paquete");
+    bool puedeRuta = pantallas.Contains("Ruta");
+    bool puedeDetalleRuta = pantallas.Contains("DetalleRuta");
+    bool puedeDevolucion = pantallas.Contains("Devolucion");
+
     bool puedeEstadoTrazabilidad = pantallas.Contains("EstadoTrazabilidad");
     bool puedeAgencia = pantallas.Contains("Agencia");
     bool puedeCliente = pantallas.Contains("Cliente");
     bool puedeEmpleado = pantallas.Contains("Empleado");
 
-    bool mostrarOperaciones = puedeEnvio || puedeTrazabilidad;
-    bool mostrarGestion = puedeEstadoTrazabilidad || puedeAgencia || puedeCliente || puedeEmpleado;
+    bool puedeCategoriaPaquete = pantallas.Contains("CategoriaPaquete");
+    bool puedeTipoDocumento = pantallas.Contains("TipoDocumento");
+    bool puedeSexo = pantallas.Contains("Sexo");
 
-    bool esOperaciones = new[] { "Envio", "HistorialTrazabilidad" }.Contains(controladorActual);
-    bool esGestion = new[] { "EstadoTrazabilidad", "Agencia", "Cliente", "Empleado" }.Contains(controladorActual);
+    bool puedePantallas = pantallas.Contains("Pantallas") && esAdmin;
+    bool puedeRol = pantallas.Contains("Rol") && esAdmin;
+    bool puedeLogAuditoria = pantallas.Contains("LogAuditoria") && esAdmin;
+
+    var controladoresOperaciones = new[] { "Envio", "HistorialTrazabilidad", "Paquete", "Ruta", "DetalleRuta", "Devolucion", "Rastreo" };
+    var controladoresGestion = new[] { "EstadoTrazabilidad", "Agencia", "Cliente", "Empleado" };
+    var controladoresCatalogos = new[] { "CategoriaPaquete", "TipoDocumento", "Sexo" };
+    var controladoresSeguridad = new[] { "Pantallas", "Rol", "LogAuditoria" };
+
+    bool mostrarOperaciones = puedeEnvio || puedeTrazabilidad || puedePaquete || puedeRuta || puedeDetalleRuta || puedeDevolucion;
+    bool mostrarGestion = puedeEstadoTrazabilidad || puedeAgencia || puedeCliente || puedeEmpleado;
+    bool mostrarCatalogos = puedeCategoriaPaquete || puedeTipoDocumento || puedeSexo;
+    bool mostrarSeguridad = puedePantallas || puedeRol || puedeLogAuditoria;
+
+    bool esOperaciones = controladoresOperaciones.Contains(controladorActual);
+    bool esGestion = controladoresGestion.Contains(controladorActual);
+    bool esCatalogos = controladoresCatalogos.Contains(controladorActual);
+    bool esSeguridad = controladoresSeguridad.Contains(controladorActual);
 }
 
 <nav class="navbar navbar-expand-lg sticky-top ce-navbar py-2">
     <div class="container-xxl px-3 px-lg-4">
 
-        <!-- Logo / Marca -->
-        @* <a class="navbar-brand fw-bold d-flex align-items-center gap-2 me-lg-4" asp-controller="Menu" asp-action="Index">
-            <span class="text-ce-purple">Shalom</span>
-        </a> *@
         <!-- Marca / Logo a la izquierda -->
         <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-primary m-0" asp-area="" asp-controller="Menu" asp-action="Index">
             <span class="ce-logo-box">
@@ -66,6 +87,30 @@
                                     </a>
                                 </li>
                             }
+                            @if (puedePaquete)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Paquete" ? "active" : "")" asp-controller="Paquete" asp-action="Index">
+                                        <i class="bi bi-archive me-2 @(controladorActual == "Paquete" ? "" : "text-primary")"></i>Paquetes
+                                    </a>
+                                </li>
+                            }
+                            @if (puedeRuta)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Ruta" ? "active" : "")" asp-controller="Ruta" asp-action="Index">
+                                        <i class="bi bi-signpost-split me-2 @(controladorActual == "Ruta" ? "" : "text-primary")"></i>Rutas
+                                    </a>
+                                </li>
+                            }
+                            @if (puedeDetalleRuta)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "DetalleRuta" ? "active" : "")" asp-controller="DetalleRuta" asp-action="Index">
+                                        <i class="bi bi-geo me-2 @(controladorActual == "DetalleRuta" ? "" : "text-primary")"></i>Detalle de Ruta
+                                    </a>
+                                </li>
+                            }
                             @if (puedeTrazabilidad)
                             {
                                 <li>
@@ -74,10 +119,18 @@
                                     </a>
                                 </li>
                             }
+                            @if (puedeDevolucion)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Devolucion" ? "active" : "")" asp-controller="Devolucion" asp-action="Index">
+                                        <i class="bi bi-arrow-return-left me-2 @(controladorActual == "Devolucion" ? "" : "text-primary")"></i>Devoluciones
+                                    </a>
+                                </li>
+                            }
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item py-2" asp-controller="Rastreo" asp-action="Index" target="_blank">
-                                    <i class="bi bi-search me-2 text-primary"></i>Rastreo Público
+                                <a class="dropdown-item py-2 @(controladorActual == "Rastreo" ? "active" : "")" asp-controller="Rastreo" asp-action="Index">
+                                    <i class="bi bi-search me-2 @(controladorActual == "Rastreo" ? "" : "text-primary")"></i>Rastreo
                                 </a>
                             </li>
                         </ul>
@@ -121,6 +174,82 @@
                                 <li>
                                     <a class="dropdown-item py-2 @(controladorActual == "Empleado" ? "active" : "")" asp-controller="Empleado" asp-action="Index">
                                         <i class="bi bi-person-badge me-2 @(controladorActual == "Empleado" ? "" : "text-primary")"></i>Empleados
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                @if (mostrarCatalogos)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle @(esCatalogos ? "active" : "")" href="#" data-bs-toggle="dropdown">
+                            Catálogos
+                        </a>
+                        <ul class="dropdown-menu shadow-sm mt-2">
+                            @if (puedeCategoriaPaquete)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "CategoriaPaquete" ? "active" : "")" asp-controller="CategoriaPaquete" asp-action="Index">
+                                        <i class="bi bi-tags me-2 @(controladorActual == "CategoriaPaquete" ? "" : "text-primary")"></i>Categorías de Paquete
+                                    </a>
+                                </li>
+                            }
+                            @if (puedeTipoDocumento)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "TipoDocumento" ? "active" : "")" asp-controller="TipoDocumento" asp-action="Index">
+                                        <i class="bi bi-card-heading me-2 @(controladorActual == "TipoDocumento" ? "" : "text-primary")"></i>Tipos de Documento
+                                    </a>
+                                </li>
+                            }
+                            @if (puedeSexo)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Sexo" ? "active" : "")" asp-controller="Sexo" asp-action="Index">
+                                        <i class="bi bi-gender-ambiguous me-2 @(controladorActual == "Sexo" ? "" : "text-primary")"></i>Sexo
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                @if (mostrarSeguridad)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle @(esSeguridad ? "active" : "")" href="#" data-bs-toggle="dropdown">
+                            Seguridad
+                        </a>
+                        <ul class="dropdown-menu shadow-sm mt-2">
+                            @if (puedePantallas)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Pantallas" && accionActual == "Index" ? "active" : "")" asp-controller="Pantallas" asp-action="Index">
+                                        <i class="bi bi-window-stack me-2 @(controladorActual == "Pantallas" && accionActual == "Index" ? "" : "text-primary")"></i>Pantallas
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Pantallas" && accionActual == "Permisos" ? "active" : "")" asp-controller="Pantallas" asp-action="Permisos">
+                                        <i class="bi bi-shield-lock me-2 @(controladorActual == "Pantallas" && accionActual == "Permisos" ? "" : "text-primary")"></i>Permisos por Perfil
+                                    </a>
+                                </li>
+                            }
+                            @if (puedeRol)
+                            {
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "Rol" ? "active" : "")" asp-controller="Rol" asp-action="Index">
+                                        <i class="bi bi-person-gear me-2 @(controladorActual == "Rol" ? "" : "text-primary")"></i>Roles
+                                    </a>
+                                </li>
+                            }
+                            @if (puedeLogAuditoria)
+                            {
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item py-2 @(controladorActual == "LogAuditoria" ? "active" : "")" asp-controller="LogAuditoria" asp-action="Index">
+                                        <i class="bi bi-journal-text me-2 @(controladorActual == "LogAuditoria" ? "" : "text-primary")"></i>Log de Auditoría
                                     </a>
                                 </li>
                             }

@@ -112,6 +112,13 @@ namespace ShalomIsilWEB.Controllers
             }
         }
 
+        private bool EsUsuarioInterno()
+        {
+            var usuario = HttpContext.Session.GetString("usuemp");
+            var rol = HttpContext.Session.GetString("rol");
+            return !string.IsNullOrWhiteSpace(usuario) && !string.IsNullOrWhiteSpace(rol);
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing) db.Dispose();

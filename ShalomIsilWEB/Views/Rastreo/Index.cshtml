@@ -1,6 +1,9 @@
 ﻿@model ShalomIsilWEB.Controllers.RastreoViewModel
 @{
-    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    var esInterno = !string.IsNullOrWhiteSpace(Context.Session.GetString("usuemp"));
+    Layout = esInterno
+        ? "~/Views/Shared/_LayoutInterno.cshtml"
+        : "~/Views/Shared/_PublicLayout.cshtml";
     ViewData["Title"] = "Seguimiento";
 }
 

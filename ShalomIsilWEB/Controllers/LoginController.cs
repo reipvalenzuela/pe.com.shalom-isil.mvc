@@ -80,6 +80,7 @@ namespace ShalomIsilWEB.Controllers
         public IActionResult CerrarSesion()
         {
             HttpContext.Session.Clear();
+            Response.Cookies.Delete(".AspNetCore.Session");
             return RedirectToAction("Index", "Rastreo");
         }
 

@@ -1,0 +1,95 @@
+﻿@model ShalomIsilWEB.Models.Pantalla
+
+@{
+    ViewData["Title"] = "Editar Pantalla";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border shadow-sm rounded-3 bg-body">
+            <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-body-emphasis">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Pantalla
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill">
+                    #@Model.id_pantalla
+                </span>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.id_pantalla" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="id_pantalla" />
+
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-5">
+                            <label asp-for="clave" class="form-label fw-semibold text-body-emphasis">
+                                Clave <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-key"></i>
+                                </span>
+                                <input asp-for="clave" class="form-control" autofocus required />
+                            </div>
+                            <span asp-validation-for="clave" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 col-md-7">
+                            <label asp-for="nombre_visible" class="form-label fw-semibold text-body-emphasis">
+                                Nombre Visible <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-tertiary text-body-secondary">
+                                    <i class="bi bi-window"></i>
+                                </span>
+                                <input asp-for="nombre_visible" class="form-control" required />
+                            </div>
+                            <span asp-validation-for="nombre_visible" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12 pt-2">
+                            <label class="form-label fw-semibold text-body-emphasis d-block">Estado</label>
+                            <div class="form-check form-switch">
+                                <input asp-for="estado" class="form-check-input" type="checkbox" role="switch" id="switchEstado" />
+                                <label class="form-check-label fw-medium" for="switchEstado" id="labelEstado">
+                                    @(Model.estado ? "Activo" : "Inactivo")
+                                </label>
+                            </div>
+                            <span asp-validation-for="estado" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-body-tertiary border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver al listado</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2 shadow-sm">
+                        <i class="bi bi-check-lg"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        (function () {
+            const switchEstado = document.getElementById('switchEstado');
+            const labelEstado = document.getElementById('labelEstado');
+            switchEstado?.addEventListener('change', function () {
+                if (labelEstado) labelEstado.textContent = this.checked ? 'Activo' : 'Inactivo';
+            });
+        })();
+    </script>
+}

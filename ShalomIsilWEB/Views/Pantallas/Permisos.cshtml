@@ -1,0 +1,112 @@
+﻿@model ShalomIsilWEB.Controllers.AsignarPermisosVm
+
+@{
+    ViewData["Title"] = "Permisos por Perfil";
+    Layout = "~/Views/Shared/_LayoutInterno.cshtml";
+}
+
+<form asp-action="Permisos" method="post" class="card border shadow-sm rounded-3 bg-body">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="IdRol" />
+
+    <!-- Cabecera única: título, perfil/selector y acciones -->
+    <div class="card-header bg-transparent border-bottom py-3 px-4">
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width: 42px; height: 42px;">
+                    <i class="bi bi-shield-lock fs-5"></i>
+                </div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h5 class="fw-bold text-body-emphasis mb-0">Permisos por Perfil</h5>
+                        <span class="badge ce-badge-purple rounded-pill px-2 py-1">@Model.NombreRol</span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1">
+                            @Model.Pantallas.Count pantallas
+                        </span>
+                    </div>
+                    <small class="text-body-secondary">Configura qué pantallas puede consultar y operar cada rol.</small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <label for="ddlRolPermisos" class="small text-body-secondary text-nowrap mb-0">Perfil:</label>
+                    <select id="ddlRolPermisos"
+                            name="idRol"
+                            asp-items="ViewBag.Roles"
+                            class="form-select form-select-sm"
+                            style="min-width: 170px;"
+                            onchange="window.location.href='@Url.Action("Permisos", "Pantallas")?idRol=' + encodeURIComponent(this.value)"></select>
+                </div>
+
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 text-nowrap px-3">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Volver</span>
+                </a>
+
+                <button type="submit" class="btn btn-sm btn-primary fw-semibold d-inline-flex align-items-center gap-1 text-nowrap px-3 shadow-sm">
+                    <i class="bi bi-check-lg"></i>
+                    <span>Guardar permisos</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light border-bottom">
+                <tr class="text-uppercase small text-body-secondary">
+                    <th class="ps-4" style="width: 110px;">Permitir</th>
+                    <th style="width: 260px;">Pantalla</th>
+                    <th style="width: 200px;">Clave</th>
+                    <th class="text-center" style="width: 150px;">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Pantallas.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-body-secondary">
+                            No hay pantallas registradas para asignar.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @for (int i = 0; i < Model.Pantallas.Count; i++)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <input type="hidden" asp-for="Pantallas[i].IdPantalla" />
+                                <div class="form-check form-switch m-0">
+                                    <input asp-for="Pantallas[i].Asignado" class="form-check-input" type="checkbox" role="switch" />
+                                </div>
+                            </td>
+                            <td class="fw-semibold text-body-emphasis">@Model.Pantallas[i].NombreVisible</td>
+                            <td>
+                                <span class="badge bg-body-tertiary text-body-emphasis border px-2 py-1">
+                                    @Model.Pantallas[i].Clave
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (Model.Pantallas[i].PantallaActiva)
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-1">
+                                        Activa
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-1">
+                                        Inactiva
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</form>

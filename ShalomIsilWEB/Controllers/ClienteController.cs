@@ -1,12 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ShalomIsilWEB.Helpers;
 using ShalomIsilWEB.Models;
 using ShalomIsilWEB.Models.db;
 using System.Diagnostics;
 
 namespace ShalomIsilWEB.Controllers
 {
+    [AutorizarPantalla("Cliente")]
     public class EmpleadoController : Controller
     {
         private readonly ApplicationDbContext db;

@@ -32,10 +32,12 @@
             <thead class="table-light border-bottom">
                 <tr class="text-uppercase small text-body-secondary">
                     <th class="ps-4" style="width: 170px;">Documento</th>
-                    <th>Cliente / Razón Social</th>
-                    <th>Contacto y Ubigeo</th>
-                    <th class="text-center" style="width: 130px;">Estado</th>
-                    <th class="text-end pe-4" style="width: 210px;">Acciones</th>
+                    <th>Cliente</th>
+                    <th>Sexo</th>
+                    <th>Contacto</th>
+                    <th>Ubigeo</th>
+                    <th class="text-center" style="width: 50px;">Estado</th>
+                    <th class="text-end pe-4" style="width: 150px;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -69,20 +71,18 @@
                                 <small class="text-body-secondary">ID #@item.id_cliente</small>
                             </td>
                             <td>
-                                <div class="small text-body-emphasis">
-                                    @(string.IsNullOrWhiteSpace(item.telefono) ? "-" : item.telefono)
-                                    @if (!string.IsNullOrWhiteSpace(item.correo))
-                                    {
-                                        <span class="text-body-secondary">· @item.correo</span>
-                                    }
-                                </div>
-                                @if (!string.IsNullOrWhiteSpace(ubigeoTexto))
-                                {
-                                    <small class="text-body-secondary">
-                                        <i class="bi bi-geo-alt me-1"></i>@ubigeoTexto
-                                    </small>
-                                }
+                                <div class="fw-semibold text-body-emphasis">@item.Sexo.descripcion</div>
                             </td>
+                            <td>
+                                <div class="small text-body-emphasis">@item.telefono</div>
+                                <small class="text-body-secondary">@item.correo</small>
+                            </td>
+
+                            <td>
+                                <div class="small text-body-emphasis">@item.direccion</div>
+                                <small class="text-body-secondary"><i class="bi bi-geo-alt me-1"></i>@ubigeoTexto</small>
+                            </td>
+
                             <td class="text-center">
                                 @if (item.estado)
                                 {

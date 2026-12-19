@@ -3,22 +3,12 @@ using ShalomIsilWEB.Helpers;
 
 namespace ShalomIsilWEB.Controllers
 {
+    [AutorizarPantalla("Menu")]
     public class MenuController : Controller
     {
         public IActionResult Index()
         {
-            var usuario = HttpContext.Session.GetString("usuemp");
-            if (string.IsNullOrWhiteSpace(usuario))
-            {
-                return RedirectToAction("Index", "Login");
-            }
-
-            if (!PermisosHelper.TienePantalla(HttpContext.Session, "Menu"))
-            {
-                TempData["MensajeAdvertencia"] = "Tu perfil no tiene habilitado el acceso al panel principal.";
-                return RedirectToAction("Index", "Login");
-            }
-
+            var usuario = HttpContext.Session.GetString("usuemp")!;
             ViewBag.IdEmpleado = HttpContext.Session.GetInt32("id_empleado");
             ViewBag.Usuario = usuario;
             ViewBag.Empleado = HttpContext.Session.GetString("empleado") ?? usuario;
